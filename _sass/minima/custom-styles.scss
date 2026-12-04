@@ -6,8 +6,8 @@ html {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color:
-  color:
+  background-color: #fdf6e3;
+  color: #4b5c62;
   line-height: 1.65;
 }
 
@@ -17,30 +17,30 @@ body {
 
 .site-header {
   border-top: none;
-  border-bottom: 1px solid
-  background-color:
+  border-bottom: 1px solid #e6dec5;
+  background-color: #fdf6e3;
 }
 
 .site-title {
   font-weight: 700;
   letter-spacing: -0.02em;
-  color:
+  color: #073642 !important;
 }
 
 .site-nav .page-link {
   margin-left: 24px;
   font-weight: 500;
-  color:
+  color: #586e75;
   transition: color 0.15s ease;
 }
 
 .site-nav .page-link:hover {
-  color:
+  color: #268bd2;
   text-decoration: none;
 }
 
 h1, h2, h3 {
-  color:
+  color: #073642;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -49,7 +49,7 @@ h2 {
   margin-top: 2.5rem;
   margin-bottom: 1.25rem;
   padding-bottom: 0.4rem;
-  border-bottom: 2px solid
+  border-bottom: 2px solid #eee8d5;
 }
 
 .hero {
@@ -79,25 +79,25 @@ h2 {
   border-radius: 6px;
   font-size: 0.88rem;
   font-weight: 500;
-  border: 1px solid
-  background-color:
-  color:
+  border: 1px solid #d5ccb3;
+  background-color: #eee8d5;
+  color: #073642 !important;
   text-decoration: none !important;
   transition: all 0.15s ease;
 }
 
 .btn:hover {
-  background-color:
-  border-color:
-  color:
+  background-color: #073642;
+  border-color: #073642;
+  color: #fdf6e3 !important;
 }
 
 .project-card {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 1.5rem;
-  background-color:
-  border: 1px solid
+  background-color: #f6efd9;
+  border: 1px solid #e6dec5;
   border-radius: 10px;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
@@ -107,7 +107,7 @@ h2 {
 .project-media img {
   width: 100%;
   border-radius: 6px;
-  border: 1px solid
+  border: 1px solid #e0d8c0;
   display: block;
 }
 
@@ -134,9 +134,9 @@ h2 {
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
-  background-color:
-  color:
-  border: 1px solid
+  background-color: #eee8d5;
+  color: #2aa198;
+  border: 1px solid #dfd7be;
 }
 
 @media (max-width: 720px) {
@@ -146,6 +146,6 @@ h2 {
 }
 
 .site-footer {
-  border-top: 1px solid
+  border-top: 1px solid #e6dec5;
   padding: 1.5rem 0;
 }

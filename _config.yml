@@ -5,4 +5,4 @@ plugins:
   - jekyll-remote-theme
 
 minima:
-  skin: solarized
+  skin: solarized-light

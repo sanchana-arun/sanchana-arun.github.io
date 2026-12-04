@@ -16,7 +16,7 @@ bio
 ## Projects
 
 ### Project 1 Title
-![Project 1 Demo](/assets/project1-demo.gif)
+
 * **Problem & Role:**
 * **Technical Details:**
 * **Links:** [Code](https://github.com/sanchana-arun/) · [Write-up](link)

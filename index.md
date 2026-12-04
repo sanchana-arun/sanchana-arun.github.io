@@ -18,7 +18,7 @@ layout: base
   </div>
 
   <div class="hero-photo-wrap">
-    <div class="photo-placeholder">Add photo:<br>/assets/img/profile.jpg</div>
+    <div class="photo-placeholder">Photo</div>
   </div>
 </section>
 
@@ -41,7 +41,7 @@ layout: base
 
 <article class="project-card">
   <div class="project-media">
-    <div class="media-osl">Drop GIF/Image:<br>/assets/img/osl-hip.gif</div>
+    <div class="media-osl">image</div>
   </div>
   <div class="project-content">
     <div class="project-header">

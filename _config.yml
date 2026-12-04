@@ -1,3 +1,8 @@
-theme: minima
+title: Sanchana Arun
 description: Research Portfolio
-theme: minima
+remote_theme: jekyll/minima
+plugins:
+  - jekyll-remote-theme
+
+minima:
+  skin: solarized-light

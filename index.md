@@ -37,7 +37,7 @@ layout: base
   </div>
 </div>
 
-<h2 id="projects">Selected Projects <span class="section-tag">Systems &amp; Biomechatronics</span></h2>
+<h2 id="projects">Selected Projects</h2>
 
 <article class="project-card">
   <div class="project-media">

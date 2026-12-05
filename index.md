@@ -7,7 +7,7 @@ layout: base
     <div class="hero-kicker">B.Tech CSE, IIT Bombay ’26 · Research Assistant</div>
     <h1>Sanchana Arun</h1>
     <p class="hero-bio">
-    bio
+      bio
     </p>
     <div class="btn-row">
       <a class="btn" href="/assets/cv.pdf" target="_blank" rel="noopener">Curriculum Vitae ↗</a>
@@ -64,11 +64,10 @@ layout: base
   </div>
 </article>
 
-
 <h2 id="contact">Contact <span class="section-tag">Get in Touch</span></h2>
 
 <div class="contact-box">
-  <p>Something in contact box</strong>.</p>
+  <p>Something in contact box.</p>
   <div class="btn-row">
     <a class="btn" href="mailto:sanchanaarun21@gmail.com">sanchanaarun21@gmail.com</a>
     <a class="btn" href="https://github.com/sanchana-arun" target="_blank" rel="noopener">GitHub</a>

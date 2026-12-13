@@ -28,13 +28,12 @@ layout: base
     <h1>Powered Hip Prosthesis: Biomechanical &amp; Power Analysis</h1>
     <div class="project-links">
       <a href="https://github.com/sanchana-arun/prosthetic-joints-power-analysis" target="_blank" rel="noopener">GitHub Repo</a>
-      <a href="{{ '/assets/docs/powered-hip-report.pdf' | relative_url }}" target="_blank" rel="noopener">Download PDF</a>
+      <a href="{{ '/assets/docs/Power_Condumption_Analysis_Report.pdf' | relative_url }}" target="_blank" rel="noopener">Download PDF</a>
     </div>
   </header>
 
-  <!-- Video above the abstract -->
-  <div class="project-media">
-    <video controls playsinline preload="metadata">
+  <div class="project-media" style="width: 100%; margin: 1.5rem 0;">
+    <video controls playsinline preload="metadata" style="width: 100%; max-width: 100%; height: auto; display: block; border-radius: 6px; background: #000;">
       <source src="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}" type="video/mp4">
       Your browser does not support embedded videos.
       <a href="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}">Download the video</a>.
@@ -62,21 +61,23 @@ layout: base
     </p>
   </div>
 
-  <div class="project-pdf">
-    <div class="pdf-header">
+  <div class="project-pdf" style="width: 100%; margin: 1.5rem 0;">
+    <div class="pdf-header" style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
       <h2>Technical Report</h2>
       <a class="pdf-open-link" href="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}" target="_blank" rel="noopener">Open in new tab ↗</a>
     </div>
 
     <object class="pdf-viewer"
             data="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}#view=FitH"
-            type="application/pdf">
+            type="application/pdf"
+            style="width: 100%; height: 800px; display: block; border: 1px solid #d3cbb7; border-radius: 6px;">
       <div class="pdf-fallback">
         <p>Inline PDF viewing isn't supported on this browser.</p>
         <a href="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}" target="_blank" rel="noopener">Open the PDF report directly</a>
       </div>
     </object>
   </div>
+  
 </section>
 
 <hr class="section-divider">

@@ -451,7 +451,7 @@ layout: base
     <div class="hero-kicker">B.Tech CSE, IIT Bombay ’26</div>
     <h1>Sanchana Arun</h1>
     <p class="hero-bio">
-      Most technology is designed for an imagined average person. I'd rather build for the people it leaves out, and then keep going until it lets them (and me) do things no one expected a body to do. I'm a CSE graduate from IIT Bombay who likes the low-level, close-to-the-hardware side of engineering and I'm trying to make my way into biomechatronics.
+      Most technology is designed for an imagined average person. I'd rather build for the people it leaves out, and then keep going until it lets them (and me) do things no one expected a body to do. I'm a prosthetic user, and I've wanted to build my own limbs for as long as I can remember. I want limbs that learn how their wearer moves and then go past what a body is expected to do. I like low-level, close-to-the-hardware side of engineering and I'm trying to make my way into biomechatronics.
     </p>
     <div class="btn-row">
       <a class="btn btn-primary" href="{{ '/assets/cv.pdf' | relative_url }}" target="_blank" rel="noopener">Curriculum Vitae</a>

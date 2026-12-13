@@ -4,7 +4,7 @@ layout: base
 
 <section class="hero-grid">
   <div>
-    <div class="hero-kicker">B.Tech CSE, IIT Bombay ’26 · Research Assistant</div>
+    <div class="hero-kicker">B.Tech CSE, IIT Bombay ’26</div>
     <h1>Sanchana Arun</h1>
     <p class="hero-bio">
       bio
@@ -21,6 +21,65 @@ layout: base
     <div class="photo-placeholder">Photo</div>
   </div>
 </section>
+
+<section class="featured-project">
+  <header class="project-header">
+    <span class="project-tag">Featured Research</span>
+    <h1>Powered Hip Prosthesis: Biomechanical &amp; Power Analysis</h1>
+    <div class="project-links">
+      <a href="https://github.com/sanchana-arun/prosthetic-joints-power-analysis" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="{{ '/assets/docs/powered-hip-report.pdf' | relative_url }}" target="_blank" rel="noopener">Download PDF</a>
+    </div>
+  </header>
+
+  <!-- Video above the abstract -->
+  <div class="project-media">
+    <video controls playsinline preload="metadata">
+      <source src="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}" type="video/mp4">
+      Your browser does not support embedded videos.
+      <a href="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}">Download the video</a>.
+    </video>
+  </div>
+
+  <!-- Abstract -->
+  <div class="project-abstract">
+    <h2>Abstract</h2>
+    <p>
+      Powered prosthetic knees and ankles have seen widespread research and commercial adoption,
+      while powered hips have received virtually none. Prior literature suggests that one reason for this is
+      that the hip needs a lot of mechanical power to move the whole leg, which makes battery use difficult.
+      In this report, I conduct four simulation experiments on normal gait to analyse and understand the
+      biomechanical conditions under which hip power spikes. I model two legs with three joints each (hip,
+      knee and ankle) in MuJoCo and drive them through eight phases of the gait cycle using controllers
+      written in C++. In the four experiments, I incrementally introduce more realistic loading like body
+      weight on the stance foot, a forward force, an ankle torque during push off and horizontal force and
+      repeat them under two different stiffness and damping settings. For each experiment, I measure the
+      average mechanical power at every joint. I find that hip power is very sensitive to how the horizontal
+      ground force is modelled. The goal of the experiments is to understand the hip power needs and to
+      compare it against human gait benchmarks and what it might imply for building battery efficient hip
+      prosthetics.
+
+    </p>
+  </div>
+
+  <div class="project-pdf">
+    <div class="pdf-header">
+      <h2>Technical Report</h2>
+      <a class="pdf-open-link" href="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}" target="_blank" rel="noopener">Open in new tab ↗</a>
+    </div>
+
+    <object class="pdf-viewer"
+            data="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}#view=FitH"
+            type="application/pdf">
+      <div class="pdf-fallback">
+        <p>Inline PDF viewing isn't supported on this browser.</p>
+        <a href="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}" target="_blank" rel="noopener">Open the PDF report directly</a>
+      </div>
+    </object>
+  </div>
+</section>
+
+<hr class="section-divider">
 
 <h2 id="research">Research <span class="section-tag">Publications &amp; Preprints</span></h2>
 

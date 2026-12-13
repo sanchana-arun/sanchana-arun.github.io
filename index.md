@@ -3,8 +3,7 @@ layout: base
 ---
 
 <style>
-  /* Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
-     Bricolage Grotesque gives the headings some character. */
+  /* Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers. */
   @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap');
 
   :root {
@@ -239,6 +238,175 @@ layout: base
     background: #fff;
   }
 
+  .section-divider {
+    border: none;
+    border-top: 2px dashed var(--line);
+    opacity: 0.25;
+    margin: 3rem 0 2.25rem 0;
+  }
+
+  .section-heading {
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0 0 1.25rem 0;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .pub-item {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 4px;
+    padding: 1.5rem 1.75rem;
+    margin: 0 0 2.5rem 0;
+    box-shadow: 5px 5px 0 var(--highlight);
+  }
+
+  .pub-meta {
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .pub-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 0 0 0.4rem 0;
+    line-height: 1.25;
+  }
+
+  .pub-authors {
+    font-size: 0.98rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .pub-authors strong {
+    color: var(--ink);
+  }
+
+  .pub-abstract {
+    background: #fffbe6;
+    border-left: 4px solid var(--highlight);
+    padding: 0.95rem 1.15rem;
+    margin: 0 0 1.15rem 0;
+    font-size: 0.97rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .project-card {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .project-card-media {
+    height: 185px;
+    border-bottom: 2px solid var(--line);
+    background: #fffbe6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .project-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .media-placeholder {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--muted);
+    border: 1.5px dashed var(--muted);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+  }
+
+  .project-card-content {
+    padding: 1.25rem 1.35rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .project-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .project-card-header h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .project-year {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .project-summary {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    margin: 0 0 0.75rem 0;
+    color: var(--ink);
+  }
+
+  .project-bullets {
+    margin: 0 0 1rem 0;
+    padding-left: 1.2rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .project-bullets li {
+    margin-bottom: 0.35rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  .tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .project-card .btn-row {
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .gait span {
       animation: none;
@@ -264,11 +432,16 @@ layout: base
       width: 135px;
       height: 135px;
     }
-    .featured-project {
+    .featured-project,
+    .pub-item {
       padding: 1.25rem;
     }
     .pdf-viewer {
       height: 480px;
+    }
+
+    .projects-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
@@ -278,7 +451,7 @@ layout: base
     <div class="hero-kicker">B.Tech CSE, IIT Bombay ’26</div>
     <h1>Sanchana Arun</h1>
     <p class="hero-bio">
-      I care about technology that works for the people it usually gets designed for last, if at all. I want to build a career building accessible technology, for myself and for others.
+      Most technology is designed for an imagined average person. I'd rather build for the people it leaves out, and then keep going until it lets them (and me) do things no one expected a body to do. I'm a CSE graduate from IIT Bombay who likes the low-level, close-to-the-hardware side of engineering and I'm trying to make my way into biomechatronics.
     </p>
     <div class="btn-row">
       <a class="btn btn-primary" href="{{ '/assets/cv.pdf' | relative_url }}" target="_blank" rel="noopener">Curriculum Vitae</a>
@@ -291,7 +464,7 @@ layout: base
       <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span>
       <span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span><span style="--i:7"></span>
     </div>
-    <p class="gait-caption">The eight phases of walking I spend most of my time simulating.</p>
+    <p class="gait-caption">The eight phases of walking and I am trying to power them.</p>
   </div>
 
   <div class="hero-photo-wrap">
@@ -313,19 +486,7 @@ layout: base
   <div class="project-abstract">
     <h2>Abstract</h2>
     <p>
-      Powered prosthetic knees and ankles have seen widespread research and commercial adoption,
-      while powered hips have received virtually none. Prior literature suggests that one reason for this is
-      that the hip needs a lot of mechanical power to move the whole leg, which makes battery use difficult.
-      In this report, I conduct four simulation experiments on normal gait to analyse and understand the
-      biomechanical conditions under which hip power spikes. I model two legs with three joints each (hip,
-      knee and ankle) in MuJoCo and drive them through eight phases of the gait cycle using controllers
-      written in C++. In the four experiments, I incrementally introduce more realistic loading like body
-      weight on the stance foot, a forward force, an ankle torque during push off and horizontal force and
-      repeat them under two different stiffness and damping settings. For each experiment, I measure the
-      average mechanical power at every joint. I find that hip power is very sensitive to how the horizontal
-      ground force is modelled. The goal of the experiments is to understand the hip power needs and to
-      compare it against human gait benchmarks and what it might imply for building battery efficient hip
-      prosthetics.
+      Powered prosthetic knees and ankles have seen widespread research and commercial adoption, while powered hips have received virtually none. Prior literature suggests that one reason for this is that the hip needs a lot of mechanical power to move the whole leg, which makes battery use difficult. In this report, I conduct four simulation experiments on normal gait to analyse and understand the biomechanical conditions under which hip power spikes. I model two legs with three joints each (hip, knee and ankle) in MuJoCo and drive them through eight phases of the gait cycle using controllers written in C++. In the four experiments, I incrementally introduce more realistic loading like body weight on the stance foot, a forward force, an ankle torque during push off and horizontal force and repeat them under two different stiffness and damping settings. For each experiment, I measure the average mechanical power at every joint. I find that hip power is very sensitive to how the horizontal ground force is modelled. The goal of the experiments is to understand the hip power needs and to compare it against human gait benchmarks and what it might imply for building battery efficient hip prosthetics.
     </p>
   </div>
 
@@ -355,47 +516,141 @@ layout: base
   </div>
 
 </section>
-<!-- 
+
 <hr class="section-divider">
 
-<h2 id="research">Research <span class="section-tag">papers and preprints</span></h2>
+<section id="research">
+  <h2 class="section-heading">Research <span class="section-tag">papers and preprints</span></h2>
 
-<div class="pub-item">
-  <div class="pub-meta">Manuscript in preparation, IIT Bombay, 2026</div>
-  <h3 class="pub-title">[Paper Title: To be decided]</h3>
-  <div class="pub-authors"><strong>Sanchana Arun</strong>, []</div>
-  <p class="pub-abstract">
-    Abstract coming soon.
-  </p>
-  <div class="btn-row">
-    <a class="btn btn-sm" href="#">Preprint [PDF]</a>
-    <a class="btn btn-sm" href="https://github.com/sanchana-arun/linux_kernel" target="_blank" rel="noopener">Code</a>
-  </div>
-</div>
-
-<h2 id="projects">Selected Projects</h2>
-
-<article class="project-card">
-  <div class="project-media">
-    <div class="media-osl">image</div>
-  </div>
-  <div class="project-content">
-    <div class="project-header">
-      <h3>OSL</h3>
-      <span class="project-year">2026</span>
-    </div>
-    <p class="project-summary">
-      Project details
+  <article class="pub-item">
+    <div class="pub-meta">Manuscript in preparation · IIT Bombay · 2026</div>
+    <h3 class="pub-title">[Paper Title: Coming soon]</h3>
+    <div class="pub-authors"><strong>Sanchana Arun</strong>, Prof. Rushikesh K. Joshi</div>
+    <p class="pub-abstract">
+      Abstract coming soon.
     </p>
-    <ul class="project-bullets">
-      <li><strong>Architecture:</strong> [Coming soon]</li>
-    </ul>
-    <div class="tags">
-      <span class="tag">Biomechatronics</span>
-    </div>
     <div class="btn-row">
-      <a class="btn btn-sm" href="https://github.com/sanchana-arun" target="_blank" rel="noopener">Code</a>
-      <a class="btn btn-sm" href="#">Technical Note</a>
+      <a class="btn btn-sm" href="#">Preprint [PDF]</a>
+      <a class="btn btn-sm" href="https://github.com/sanchana-arun/linux_kernel" target="_blank" rel="noopener">Code</a>
     </div>
+  </article>
+</section>
+
+
+<hr class="section-divider">
+
+<section id="projects">
+  <h2 class="section-heading">Selected Projects <span class="section-tag">hardware, systems, and code</span></h2>
+
+  <div class="projects-grid">
+
+    <article class="project-card">
+      <div class="project-card-media">
+        <div class="media-placeholder">Image / GIF placeholder</div>
+      </div>
+      <div class="project-card-content">
+        <div class="project-card-header">
+          <h3>Coming soon</h3>
+          <span class="project-year">2026</span>
+        </div>
+        <p class="project-summary">
+          Summary
+        </p>
+        <ul class="project-bullets">
+          <li><strong>Architecture:</strong> [Coming soon]</li>
+          <li><strong>Key Result:</strong> [Coming soon]</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Tag 1</span>
+          <span class="tag">Tag 2</span>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="https://github.com/sanchana-arun" target="_blank" rel="noopener">Code</a>
+          <a class="btn btn-sm" href="#">Technical Note</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-card-media">
+        <div class="media-placeholder">Image / GIF placeholder</div>
+      </div>
+      <div class="project-card-content">
+        <div class="project-card-header">
+          <h3>[Project 2 Title]</h3>
+          <span class="project-year">2026</span>
+        </div>
+        <p class="project-summary">
+          Summary
+        </p>
+        <ul class="project-bullets">
+          <li><strong>Stack / Hardware:</strong> [Coming soon]</li>
+          <li><strong>Outcome:</strong> [Coming soon]</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Tag 1</span>
+          <span class="tag">Tag 2</span>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
+          <a class="btn btn-sm" href="#">Demo</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-card-media">
+        <div class="media-placeholder">Image / GIF placeholder</div>
+      </div>
+      <div class="project-card-content">
+        <div class="project-card-header">
+          <h3>[Project 3 Title]</h3>
+          <span class="project-year">2026</span>
+        </div>
+        <p class="project-summary">
+          Summary
+        </p>
+        <ul class="project-bullets">
+          <li><strong>Approach:</strong> [Coming soon]</li>
+          <li><strong>Outcome:</strong> [Coming soon]</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Tag 1</span>
+          <span class="tag">Tag 2</span>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
+          <a class="btn btn-sm" href="#">Write-up</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="project-card">
+      <div class="project-card-media">
+        <div class="media-placeholder">Image / GIF placeholder</div>
+      </div>
+      <div class="project-card-content">
+        <div class="project-card-header">
+          <h3>[Project 4 Title]</h3>
+          <span class="project-year">2026</span>
+        </div>
+        <p class="project-summary">
+          Summary
+        </p>
+        <ul class="project-bullets">
+          <li><strong>Approach:</strong> [Coming soon]</li>
+          <li><strong>Outcome:</strong> [Coming soon]</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Tag 1</span>
+          <span class="tag">Tag 2</span>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
+          <a class="btn btn-sm" href="#">Report</a>
+        </div>
+      </div>
+    </article>
+
   </div>
-</article> -->
+</section>

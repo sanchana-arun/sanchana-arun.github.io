@@ -528,7 +528,7 @@ layout: base
 
   <article class="pub-item">
     <div class="pub-meta">Manuscript in the final stages · IIT Bombay · 2026</div>
-    <h3 class="pub-title">[Paper Title: Coming soon]</h3>
+    <h3 class="pub-title">[Paper Title: Coming soon - Will be up by around 20th December 2026]</h3>
     <div class="pub-authors"><strong>Sanchana Arun</strong>, Guided by Prof. Rushikesh K. Joshi</div>
     <p class="pub-abstract">
       Abstract coming soon.

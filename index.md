@@ -514,6 +514,10 @@ layout: base
       </div>
     </object>
   </div>
+  <div class="tags">
+      <span class="tag">C++</span>
+      <span class="tag">MuJoCo</span>
+    </div>
 
 </section>
 
@@ -523,9 +527,9 @@ layout: base
   <h2 class="section-heading">Research <span class="section-tag">papers and preprints</span></h2>
 
   <article class="pub-item">
-    <div class="pub-meta">Manuscript in preparation · IIT Bombay · 2026</div>
+    <div class="pub-meta">Manuscript in the final stages · IIT Bombay · 2026</div>
     <h3 class="pub-title">[Paper Title: Coming soon]</h3>
-    <div class="pub-authors"><strong>Sanchana Arun</strong>, Prof. Rushikesh K. Joshi</div>
+    <div class="pub-authors"><strong>Sanchana Arun</strong>, Guided by Prof. Rushikesh K. Joshi</div>
     <p class="pub-abstract">
       Abstract coming soon.
     </p>
@@ -537,68 +541,117 @@ layout: base
 </section>
 
 
-<hr class="section-divider">
+<!-- <hr class="section-divider"> -->
 
 <section id="projects">
-  <h2 class="section-heading">Selected Projects <span class="section-tag">hardware, systems, and code</span></h2>
+  <h2 class="section-heading">Selected Projects</h2>
+
+<section class="featured-project">
+  <header class="project-header">
+    <span class="project-tag">Hardware · Accessibility · 2026</span>
+    <h1>Tactile Coding Console for Blind Learners</h1>
+    <!-- <div class="project-links">
+      <a href="https://github.com/sanchana-arun" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="#">Technical Note</a>
+    </div> -->
+  </header>
+
+  <div class="project-abstract">
+    <h2>Description</h2>
+    <p>
+      In a team of two, we designed a tactile coding console for blind children and learners in the Global South. It is meant to teach algorithmic thinking while also letting them make music. The device is completely screen-free, does not need the internet, and is cheap to build, around $15–$20 in parts.
+    </p>
+    <p>
+      The setup uses a few basic components: an ESP32 microcontroller, an RC522 RFID reader, RFID tags for the physical coding blocks and a speaker. To write a program, a user taps the blocks onto the scanner one by one and hits Run. The blocks cover sounds (<code>PLAY</code>, <code>DRUM</code>, <code>CLAP</code>, <code>PAUSE</code>), a state variable (<code>UP</code> and <code>DOWN</code> change a number that maps to notes on a two-octave scale), and control flow (<code>REPEAT</code>, <code>WHILE</code>, <code>IF</code>, <code>ELSE</code>, <code>END</code>).
+    </p>
+    <p>
+      A parser checks the sequence, reads the program back out loud through the speaker and explains errors like a missing <code>END</code> block or a <code>WHILE</code> loop that never counts down. When it runs, short timing gaps between loops and branches make it possible to hear the structure of the code as the music plays.
+    </p>
+  </div>
+
+  <div class="project-media">
+    <div class="media-placeholder">Demo video</div>
+  </div>
+
+  <div class="tags">
+    <span class="tag">ESP32</span>
+    <span class="tag">RFID</span>
+    <span class="tag">Embedded C++</span>
+    <span class="tag">Accessibility</span>
+  </div>
+</section>
+
 
   <div class="projects-grid">
-
     <article class="project-card">
-      <div class="project-card-media">
-        <div class="media-placeholder">Image / GIF placeholder</div>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-header">
-          <h3>Coming soon</h3>
-          <span class="project-year">2026</span>
-        </div>
+  <div class="project-card-media">
+    <svg viewBox="0 0 480 185" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Boot flow: BIOS loads the bootloader, which reads the kernel from disk, loads a GDT, switches to 32-bit protected mode and hands off to a C kernel.">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L10 5L0 10z" fill="#1b2430"/>
+        </marker>
+      </defs>
+      <g font-family="'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">
+        <!-- mode labels -->
+        <text x="121" y="40" font-size="11" font-style="italic" fill="#4a5568">16-bit real mode</text>
+        <line x1="12" y1="48" x2="230" y2="48" stroke="#4a5568" stroke-width="1.5"/>
+        <text x="365" y="40" font-size="11" font-style="italic" fill="#4a5568">32-bit protected mode</text>
+        <line x1="256" y1="48" x2="474" y2="48" stroke="#4a5568" stroke-width="1.5"/>
+
+        <!-- boxes -->
+        <rect x="12" y="62" width="96" height="52" rx="4" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+        <text x="60" y="83" font-size="13" font-weight="700" fill="#1b2430">BIOS</text>
+        <text x="60" y="101" font-size="10.5" fill="#4a5568">loads boot sector</text>
+
+        <rect x="134" y="62" width="96" height="52" rx="4" fill="#fff" stroke="#1b2430" stroke-width="2"/>
+        <text x="182" y="83" font-size="13" font-weight="700" fill="#1b2430">Bootloader</text>
+        <text x="182" y="101" font-size="10.5" fill="#4a5568">disk read + verify</text>
+
+        <rect x="256" y="62" width="96" height="52" rx="4" fill="#ffd84d" stroke="#1b2430" stroke-width="2"/>
+        <text x="304" y="83" font-size="13" font-weight="700" fill="#1b2430">GDT</text>
+        <text x="304" y="101" font-size="10.5" fill="#1b2430">mode switch</text>
+
+        <rect x="378" y="62" width="96" height="52" rx="4" fill="#1f3fbf" stroke="#1b2430" stroke-width="2"/>
+        <text x="426" y="83" font-size="13" font-weight="700" fill="#f7f8f6">C kernel</text>
+        <text x="426" y="101" font-size="10.5" fill="#f7f8f6">boots, prints</text>
+
+        <!-- arrows -->
+        <line x1="108" y1="88" x2="132" y2="88" stroke="#1b2430" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="230" y1="88" x2="254" y2="88" stroke="#1b2430" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="352" y1="88" x2="376" y2="88" stroke="#1b2430" stroke-width="2" marker-end="url(#arr)"/>
+
+        <!-- in progress -->
+        <text x="240" y="152" font-size="11" font-style="italic" fill="#4a5568">next: keyboard input → command shell</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="project-card-content">
+    <div class="project-card-header">
+      <h3>x86 Operating System from Scratch</h3>
+      <span class="project-year">2026 · ongoing</span>
+    </div>
         <p class="project-summary">
-          Summary
-        </p>
-        <ul class="project-bullets">
-          <li><strong>Architecture:</strong> [Coming soon]</li>
-          <li><strong>Key Result:</strong> [Coming soon]</li>
-        </ul>
-        <div class="tags">
-          <span class="tag">Tag 1</span>
-          <span class="tag">Tag 2</span>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-sm" href="https://github.com/sanchana-arun" target="_blank" rel="noopener">Code</a>
-          <a class="btn btn-sm" href="#">Technical Note</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="project-card">
-      <div class="project-card-media">
-        <div class="media-placeholder">Image / GIF placeholder</div>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-header">
-          <h3>[Project 2 Title]</h3>
-          <span class="project-year">2026</span>
-        </div>
-        <p class="project-summary">
-          Summary
-        </p>
-        <ul class="project-bullets">
-          <li><strong>Stack / Hardware:</strong> [Coming soon]</li>
-          <li><strong>Outcome:</strong> [Coming soon]</li>
-        </ul>
-        <div class="tags">
-          <span class="tag">Tag 1</span>
-          <span class="tag">Tag 2</span>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
-          <a class="btn btn-sm" href="#">Demo</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="project-card">
+      I'm building an x86 operating system from the first instruction up. The long-term goal is an open-source OS in Rust that is friendlier to beginners, such as natural-language semantics in place of command-line utilities. It's a side project I will work in personal capacity, and I'm happy if it takes decades. I like having something long-term, like an emotional support project XD.
+    </p>
+    <ul class="project-bullets">
+      <li><strong>Done so far:</strong> a 16-bit bootloader that loads the kernel from disk via BIOS interrupts, with read verification and error handling; string printing in both real and protected mode; a Global Descriptor Table and the switch to 32-bit protected mode; handoff to a C kernel.</li>
+      <li><strong>In progress:</strong> keyboard input and a basic command shell.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag">C</span>
+      <span class="tag">x86</span>
+      <span class="tag">QEMU</span>
+      <span class="tag">GDB</span>
+      <span class="tag">Make</span>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-sm" href="https://github.com/sanchana-arun/custom-operating-system" target="_blank" rel="noopener">Code</a>
+    </div>
+  </div>
+</article>
+    <!-- <article class="project-card">
       <div class="project-card-media">
         <div class="media-placeholder">Image / GIF placeholder</div>
       </div>
@@ -624,7 +677,6 @@ layout: base
         </div>
       </div>
     </article>
-
     <article class="project-card">
       <div class="project-card-media">
         <div class="media-placeholder">Image / GIF placeholder</div>
@@ -650,7 +702,7 @@ layout: base
           <a class="btn btn-sm" href="#">Report</a>
         </div>
       </div>
-    </article>
+    </article> -->
 
   </div>
 </section>

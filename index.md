@@ -491,12 +491,12 @@ layout: base
   </div>
 
   <div class="project-media" style="width: 100%; margin: 1.5rem 0;">
-    <video controls playsinline preload="metadata" style="width: 100%; max-width: 100%; height: auto; display: block;">
-      <source src="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}" type="video/mp4">
-      Your browser does not support embedded videos.
-      <a href="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}">Download the video</a>.
-    </video>
-  </div>
+  <video autoplay loop muted playsinline controls style="width: 100%; max-width: 100%; height: auto; display: block;">
+    <source src="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}" type="video/mp4">
+    Your browser does not support embedded videos.
+    <a href="{{ '/assets/videos/walk_video_3joints.mp4' | relative_url }}">Download the video</a>.
+  </video>
+</div>
 
 
   <div class="project-pdf" style="width: 100%; margin: 1.5rem 0;">
@@ -541,7 +541,7 @@ layout: base
 </section>
 
 
-<!-- <hr class="section-divider"> -->
+<hr class="section-divider">
 
 <section id="projects">
   <h2 class="section-heading">Selected Projects</h2>
@@ -562,7 +562,7 @@ layout: base
       In a team of two, we designed a tactile coding console for blind children and learners in the Global South. It is meant to teach algorithmic thinking while also letting them make music. The device is completely screen-free, does not need the internet, and is cheap to build, around $15–$20 in parts.
     </p>
     <p>
-      The setup uses a few basic components: an ESP32 microcontroller, an RC522 RFID reader, RFID tags for the physical coding blocks and a speaker. To write a program, a user taps the blocks onto the scanner one by one and hits Run. The blocks cover sounds (<code>PLAY</code>, <code>DRUM</code>, <code>CLAP</code>, <code>PAUSE</code>), a state variable (<code>UP</code> and <code>DOWN</code> change a number that maps to notes on a two-octave scale), and control flow (<code>REPEAT</code>, <code>WHILE</code>, <code>IF</code>, <code>ELSE</code>, <code>END</code>).
+      The setup uses a few basic components: an ESP32 microcontroller, an RC522 RFID reader, RFID tags for the physical coding blocks and a speaker. To write a program, a user taps the blocks onto the scanner one by one and hits Run. The blocks cover sounds (<code>BEEP</code>, <code>DRUM</code>, <code>CLAP</code>, <code>PAUSE</code>), a state variable (<code>UP</code> and <code>DOWN</code> change a number that maps to notes on a two-octave scale), and control flow (<code>REPEAT</code>, <code>WHILE</code>, <code>IF</code>, <code>ELSE</code>, <code>END</code>).
     </p>
     <p>
       A parser checks the sequence, reads the program back out loud through the speaker and explains errors like a missing <code>END</code> block or a <code>WHILE</code> loop that never counts down. When it runs, short timing gaps between loops and branches make it possible to hear the structure of the code as the music plays.
@@ -570,7 +570,14 @@ layout: base
   </div>
 
   <div class="project-media">
-    <div class="media-placeholder">Demo video</div>
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/BdQmtxVpVkE"
+      style="width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px;"
+      title="Tactile Coding Console for Blind Learners — Demo Video"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      loading="lazy"
+      allowfullscreen>
+    </iframe>
   </div>
 
   <div class="tags">

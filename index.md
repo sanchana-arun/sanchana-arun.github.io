@@ -297,11 +297,11 @@ layout: base
   }
 
   .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    margin-bottom: 3rem;
-  }
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
 
   .project-card {
     background: #fff;
@@ -439,11 +439,107 @@ layout: base
     .pdf-viewer {
       height: 480px;
     }
-
-    .projects-grid {
-      grid-template-columns: 1fr;
-    }
   }
+
+     @media (max-width: 680px) {
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 2048 solver card */
+  .solver-media {
+    position: relative;
+    height: 300px;
+    background: #faf8ef;
+  }
+
+  .solver-frame {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 560px;
+    height: 670px;
+    border: 0;
+    transform: translateX(-50%) scale(0.44);
+    transform-origin: top center;
+    pointer-events: none;
+  }
+
+  .solver-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem 0;
+  }
+
+  .solver-label {
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+ /* 2048 card: full-width row, text on the left, autoplayer on the right */
+.project-card--split {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+.project-card--split .project-card-content {
+  order: 1;
+  padding: 1.75rem 2rem;
+  justify-content: flex-start;
+}
+
+.project-card--split .btn-row {
+  margin-top: 0.75rem;
+}
+.project-card--split .solver-media {
+  order: 2;
+  flex: 0 0 460px;
+  height: auto;
+  min-height: 570px;
+  border-bottom: none;
+  border-left: 2px solid var(--line);
+}
+
+.project-card--split .solver-frame {
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.82);  /* 460 ÷ 560 */
+  transform-origin: center center;
+}
+
+.project-card--split .solver-controls {
+  margin: auto 0 0 0;      /* auto top margin pushes the row to the bottom */
+  padding-top: 1rem;
+}
+
+.project-card--split .solver-controls .btn {
+  background: var(--highlight);
+  cursor: pointer;
+}
+
+/* The normal hover is also yellow, so switch to blue to keep a visible hover state */
+.project-card--split .solver-controls .btn:hover {
+  background: var(--blue);
+  color: #fff !important;
+}
+@media (max-width: 680px) {
+  .project-card--split {
+    flex-direction: column;
+  }
+  .project-card--split .solver-media {
+    order: -1;
+    flex: none;
+    width: 100%;
+    height: 340px;
+    min-height: 0;
+    border-left: none;
+    border-bottom: 2px solid var(--line);
+  }
+  .project-card--split .solver-frame {
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+}
+
 </style>
 
 <section class="hero-grid" id="about">
@@ -658,6 +754,54 @@ layout: base
     </div>
   </div>
 </article>
+</div>
+</section>  <!-- end of #projects -->
+
+<hr class="section-divider">
+
+<section id="side-projects">
+  <h2 class="section-heading">Side Quests <span class="section-tag">built at 2 a.m. for no good reason</span></h2>
+
+
+
+<article class="project-card project-card--split" id="project-2048">
+  <div class="project-card-media solver-media">
+    <iframe
+      id="solver-2048-frame"
+      class="solver-frame"
+      src="{{ '/assets/2048-solver/index.html?embed=1' | relative_url }}"
+      title="Live autonomous 2048 solver demo"
+      loading="lazy"
+      tabindex="-1"
+      scrolling="no">
+    </iframe>
+  </div>
+
+  <div class="project-card-content">
+    <div class="project-card-header">
+      <h3>2048 Autonomous Solver</h3>
+      <!-- <span class="project-year">AI · Search</span> -->
+    </div>
+    <p class="project-summary">
+      I really love the game 2048 and I forked <a href="https://github.com/gabrielecirulli/2048" target="_blank" rel="noopener">gabrielecirulli/2048</a> and added a simulation using the Expectimax algorithm so that it plays by itself. No deep reason, I just be doing whatever sometimes.
+    </p>
+    <ul class="project-bullets">
+      <li><strong>Implementation:</strong> the solver lives entirely in <code>js/game_manager.js</code> and doesn't touch any other game logic.</li>
+      <li><strong>Results:</strong> it reaches 2048 and has reached 4096 in testing.</li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn btn-sm" href="https://github.com/sanchana-arun/2048-solver" target="_blank" rel="noopener">Code</a>
+      <a class="btn btn-sm" href="{{ '/assets/2048-solver/index.html' | relative_url }}" target="_blank" rel="noopener">Play Fullscreen</a>
+    </div>
+    <div class="solver-controls">
+      <button type="button" class="btn btn-sm" id="solver-2048-toggle">Pause</button>
+      <button type="button" class="btn btn-sm" id="solver-2048-replay">Replay</button>
+      <span class="solver-label" id="solver-2048-label">Loading…</span>
+    </div>
+  </div>
+</article>
+
+
     <!-- <article class="project-card">
       <div class="project-card-media">
         <div class="media-placeholder">Image / GIF placeholder</div>
@@ -711,5 +855,62 @@ layout: base
       </div>
     </article> -->
 
-  </div>
 </section>
+<!-- </div> -->
+
+<script>
+  (function () {
+    const frame = document.getElementById("solver-2048-frame");
+    const toggleBtn = document.getElementById("solver-2048-toggle");
+    const replayBtn = document.getElementById("solver-2048-replay");
+    const label = document.getElementById("solver-2048-label");
+    if (!frame) return;
+
+    let visible = false;
+    let ready = false;
+    let userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function send(action) {
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          { type: "2048-control", action: action },
+          window.location.origin
+        );
+      }
+    }
+
+    function apply() {
+      const play = visible && !userPaused;
+      if (ready) send(play ? "play" : "pause");
+      label.textContent = userPaused ? "Paused" : (visible ? "Playing" : "Paused (off-screen)");
+      toggleBtn.textContent = userPaused ? "Play" : "Pause";
+    }
+
+    // The game announces itself on every load, including after Replay
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === "2048-ready") {
+        ready = true;
+        apply();
+      }
+    });
+
+    // Only run while the card is on screen
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      apply();
+    }, { threshold: 0.35 }).observe(frame.parentElement);
+
+    toggleBtn.addEventListener("click", () => {
+      userPaused = !userPaused;
+      apply();
+    });
+
+    replayBtn.addEventListener("click", () => {
+      userPaused = false;
+      ready = false;
+      label.textContent = "Restarting…";
+      send("replay");   // reloads the game; it then sends "ready" and apply() runs
+    });
+  })();
+</script>

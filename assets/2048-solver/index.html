@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+
+  <script>
+  (function () {
+    var paused = false, held = [];
+    var st = window.setTimeout, si = window.setInterval, raf = window.requestAnimationFrame;
+
+    window.setTimeout = function (fn, ms) {
+      var args = Array.prototype.slice.call(arguments, 2);
+      return st(function run() {
+        if (paused) { held.push(run); } else { fn.apply(null, args); }
+      }, ms);
+    };
+    window.setInterval = function (fn, ms) {
+      var args = Array.prototype.slice.call(arguments, 2);
+      return si(function () { if (!paused) fn.apply(null, args); }, ms);
+    };
+    window.requestAnimationFrame = function (fn) {
+      return raf(function (t) {
+        if (paused) { held.push(function () { fn(performance.now()); }); } else { fn(t); }
+      });
+    };
+
+    function resume() {
+      paused = false;
+      held.splice(0).forEach(function (f) { f(); });
+    }
+
+    window.addEventListener("message", function (e) {
+      if (e.origin !== window.location.origin) return;
+      var d = e.data;
+      if (!d || d.type !== "2048-control") return;
+      if (d.action === "pause") paused = true;
+      else if (d.action === "play") resume();
+      else if (d.action === "replay") {
+        try { localStorage.removeItem("gameState"); } catch (err) {}
+        window.location.reload();
+      }
+    });
+  })();
+</script>
+
+  <title>2048</title>
+
+  <link href="style/main.css" rel="stylesheet" type="text/css">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
+  <link rel="apple-touch-startup-image" href="meta/apple-touch-startup-image-640x1096.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)"> <!-- iPhone 5+ -->
+  <link rel="apple-touch-startup-image" href="meta/apple-touch-startup-image-640x920.png"  media="(device-width: 320px) and (device-height: 480px) and (-webkit-device-pixel-ratio: 2)"> <!-- iPhone, retina -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
+</head>
+<body>
+  <div class="container">
+    <div class="heading">
+      <h1 class="title">2048</h1>
+      <div class="scores-container">
+        <div class="score-container">0</div>
+        <div class="best-container">0</div>
+      </div>
+    </div>
+
+    <div class="above-game">
+      <p class="game-intro">Join the numbers and get to the <strong>2048 tile!</strong></p>
+      <a class="restart-button">New Game</a>
+    </div>
+
+    <div class="game-container">
+      <div class="game-message">
+        <p></p>
+        <div class="lower">
+	        <a class="keep-playing-button">Keep going</a>
+          <a class="retry-button">Try again</a>
+        </div>
+      </div>
+
+      <div class="grid-container">
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+      </div>
+
+      <!-- <div class="grid-container">
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        </div>
+      </div> -->
+
+      <div class="tile-container">
+
+      </div>
+    </div>
+
+    <p class="game-explanation">
+      <strong class="important">How to play:</strong> Use your <strong>arrow keys</strong> to move the tiles. When two tiles with the same number touch, they <strong>merge into one!</strong>
+    </p>
+    <hr>
+    <p>
+    <strong class="important">Note:</strong> This site is the official version of 2048. You can play it on your phone via <a href="http://git.io/2048">http://git.io/2048.</a> All other apps or sites are derivatives or fakes, and should be used with caution.
+    </p>
+    <hr>
+    <p>
+    Created by <a href="http://gabrielecirulli.com" target="_blank">Gabriele Cirulli.</a> Based on <a href="https://itunes.apple.com/us/app/1024!/id823499224" target="_blank">1024 by Veewo Studio</a> and conceptually similar to <a href="http://asherv.com/threes/" target="_blank">Threes by Asher Vollmer.</a>
+    </p>
+  </div>
+
+  <script src="js/bind_polyfill.js"></script>
+  <script src="js/classlist_polyfill.js"></script>
+  <script src="js/animframe_polyfill.js"></script>
+  <script src="js/keyboard_input_manager.js"></script>
+  <script src="js/html_actuator.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/tile.js"></script>
+  <script src="js/local_storage_manager.js"></script>
+  <script src="js/game_manager.js"></script>
+  <script src="js/application.js"></script>
+
+  <style>
+  body.embed-mode {
+    margin: 0;
+    padding: 16px 0;
+    overflow: hidden;
+    background: #faf8ef;
+  }
+  /* Hide the extra intro/instructions text when embedded in the card */
+  body.embed-mode .game-explanation,
+  body.embed-mode .above-game,
+  body.embed-mode hr,
+  body.embed-mode p:not(.game-intro) {
+    display: none;
+  }
+</style>
+
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("embed") === "1") {
+      document.body.classList.add("embed-mode");
+    }
+
+    let running = false;
+    let loopTimer = null;
+    const STEP_MS = 180;       // speed between solver moves
+    const RESTART_DELAY = 2000; // pause on win/game-over so viewers see the final board
+
+    function tick() {
+      if (!running) return;
+      const gm = window.gameManager;
+      if (!gm) {
+        loopTimer = setTimeout(tick, 200);
+        return;
+      }
+
+      // If you want the solver to keep playing past 2048 until game over,
+      // call gm.keepPlaying() when gm.won && !gm.keepPlaying.
+      if (gm.over || (gm.won && !gm.keepPlaying)) {
+        loopTimer = setTimeout(() => {
+          if (!running) return;
+          gm.restart();
+          loopTimer = setTimeout(tick, STEP_MS);
+        }, RESTART_DELAY);
+        return;
+      }
+
+      // REPLACE THIS LINE with your solver's single-step move function in game_manager.js
+      // e.g. gm.move(gm.getBestMove());  OR  gm.autoMove();
+      gm.makeSolverMove();
+
+      loopTimer = setTimeout(tick, STEP_MS);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      tick();
+    }
+
+    function pause() {
+      running = false;
+      clearTimeout(loopTimer);
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type !== "2048-control") return;
+
+      if (event.data.action === "play") start();
+      if (event.data.action === "pause") pause();
+    });
+
+    // Notify the parent page once the iframe is ready to receive commands
+    window.parent.postMessage({ type: "2048-ready" }, window.location.origin);
+  })();
+</script>
+
+</body>
+</html>

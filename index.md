@@ -685,8 +685,8 @@ layout: base
 </section>
 
 
-  <div class="projects-grid">
-    <article class="project-card">
+<div class="projects-grid">
+<article class="project-card">
   <div class="project-card-media">
     <svg viewBox="0 0 480 185" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img"
          aria-label="Boot flow: BIOS loads the bootloader, which reads the kernel from disk, loads a GDT, switches to 32-bit protected mode and hands off to a C kernel.">
@@ -754,7 +754,84 @@ layout: base
     </div>
   </div>
 </article>
+
+<article class="project-card">
+  <div class="project-card-media">
+    <svg viewBox="0 0 480 185" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img"
+          aria-label="Two routes from A to B on a grid. The shortest route, dashed, passes through a staircase. The accessible route, solid, goes around it via a ramp.">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L10 5L0 10z" fill="#1f3fbf"/>
+        </marker>
+      </defs>
+      <g font-family="'Atkinson Hyperlegible', system-ui, sans-serif" text-anchor="middle">
+        <!-- graph edges (the map) -->
+        <g stroke="#4a5568" stroke-width="1.5" opacity="0.35">
+          <line x1="50" y1="50" x2="150" y2="50"/><line x1="150" y1="50" x2="250" y2="50"/><line x1="250" y1="50" x2="350" y2="50"/><line x1="350" y1="50" x2="440" y2="50"/>
+          <line x1="50" y1="95" x2="150" y2="95"/><line x1="150" y1="95" x2="250" y2="95"/><line x1="250" y1="95" x2="350" y2="95"/><line x1="350" y1="95" x2="440" y2="95"/>
+          <line x1="50" y1="140" x2="150" y2="140"/><line x1="150" y1="140" x2="250" y2="140"/><line x1="250" y1="140" x2="350" y2="140"/><line x1="350" y1="140" x2="440" y2="140"/>
+          <line x1="50" y1="50" x2="50" y2="140"/><line x1="150" y1="50" x2="150" y2="140"/><line x1="250" y1="50" x2="250" y2="140"/><line x1="350" y1="50" x2="350" y2="140"/><line x1="440" y1="50" x2="440" y2="140"/>
+        </g>
+
+        <!-- shortest route: dashed, goes straight through the stairs -->
+        <path d="M50 95 L150 95 L250 95 L350 95 L440 95" fill="none" stroke="#1b2430" stroke-width="2.5" stroke-dasharray="6 5"/>
+
+        <!-- stairs marker on the shortest route -->
+        <g transform="translate(250 95)">
+          <rect x="-24" y="-14" width="48" height="28" rx="3" fill="#ffd84d" stroke="#1b2430" stroke-width="2"/>
+          <path d="M-14 8 H-6 V2 H2 V-4 H10 V-10" fill="none" stroke="#1b2430" stroke-width="2"/>
+        </g>
+
+        <!-- accessible route: solid blue, detours below via ramp -->
+        <path d="M50 95 L150 95 L150 140 L250 140 L350 140 L350 95 L428 95" fill="none" stroke="#1f3fbf" stroke-width="4" stroke-linejoin="round" marker-end="url(#arr2)"/>
+
+        <!-- ramp marker on the accessible route -->
+        <g transform="translate(250 140)">
+          <rect x="-24" y="-12" width="48" height="24" rx="3" fill="#fff" stroke="#1f3fbf" stroke-width="2"/>
+          <path d="M-14 6 L14 -6 V6 Z" fill="#1f3fbf"/>
+        </g>
+
+        <!-- start and end -->
+        <circle cx="50" cy="95" r="14" fill="#1b2430"/>
+        <text x="50" y="100" font-size="14" font-weight="700" fill="#f7f8f6">A</text>
+        <circle cx="440" cy="95" r="14" fill="#1b2430"/>
+        <text x="440" y="100" font-size="14" font-weight="700" fill="#f7f8f6">B</text>
+
+        <!-- legend -->
+        <line x1="14" y1="16" x2="40" y2="16" stroke="#1b2430" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <text x="46" y="20" font-size="11" font-style="italic" fill="#4a5568" text-anchor="start">shortest (has stairs)</text>
+        <line x1="200" y1="16" x2="226" y2="16" stroke="#1f3fbf" stroke-width="4"/>
+        <text x="232" y="20" font-size="11" font-style="italic" fill="#4a5568" text-anchor="start">accessible route</text>
+      </g>
+    </svg>
+  </div>
+
+ <div class="project-card-content">
+    <div class="project-card-header">
+      <h3> Wheelchair Accessible Path Finder for IIT Bombay Campus</h3>
+      <span class="project-year">2025</span>
+    </div>
+    <p class="project-summary">
+      I built a web app for wheelchair users getting around the IIT Bombay campus. It maps accessible paths between campus buildings over OpenStreetMap. You can pick a start and a destination and it gives you a route with step-by-step directions. If a path is blocked, you can mark it and it routes around it.
+    </p>
+    <ul class="project-bullets">
+      <li><strong>Approach:</strong> the campus walkways are stored in GeoJSON and rendered with Leaflet.js, with Dijkstra's algorithm running in the browser.</li>
+      <li><strong>Outcome:</strong> a working campus router that outputs accessible paths between 34 campus buildings. This is still a work in progress.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag">JavaScript</span>
+      <span class="tag">Leaflet</span>
+      <span class="tag">GeoJSON</span>
+      <span class="tag">Accessibility</span>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-sm" href="https://github.com/sanchana-arun/accessible-path-finder" target="_blank" rel="noopener">Code</a>
+    </div>
+  </div>
+</article>
+
 </div>
+
 </section>  <!-- end of #projects -->
 
 <hr class="section-divider">
@@ -801,59 +878,32 @@ layout: base
   </div>
 </article>
 
-
-    <!-- <article class="project-card">
-      <div class="project-card-media">
-        <div class="media-placeholder">Image / GIF placeholder</div>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-header">
-          <h3>[Project 3 Title]</h3>
-          <span class="project-year">2026</span>
-        </div>
-        <p class="project-summary">
-          Summary
-        </p>
-        <ul class="project-bullets">
-          <li><strong>Approach:</strong> [Coming soon]</li>
-          <li><strong>Outcome:</strong> [Coming soon]</li>
-        </ul>
-        <div class="tags">
-          <span class="tag">Tag 1</span>
-          <span class="tag">Tag 2</span>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
-          <a class="btn btn-sm" href="#">Write-up</a>
-        </div>
-      </div>
-    </article>
-    <article class="project-card">
-      <div class="project-card-media">
-        <div class="media-placeholder">Image / GIF placeholder</div>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-header">
-          <h3>[Project 4 Title]</h3>
-          <span class="project-year">2026</span>
-        </div>
-        <p class="project-summary">
-          Summary
-        </p>
-        <ul class="project-bullets">
-          <li><strong>Approach:</strong> [Coming soon]</li>
-          <li><strong>Outcome:</strong> [Coming soon]</li>
-        </ul>
-        <div class="tags">
-          <span class="tag">Tag 1</span>
-          <span class="tag">Tag 2</span>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
-          <a class="btn btn-sm" href="#">Report</a>
-        </div>
-      </div>
-    </article> -->
+<!-- <article class="project-card">
+  <div class="project-card-media">
+    <div class="media-placeholder">Image / GIF placeholder</div>
+  </div>
+  <div class="project-card-content">
+    <div class="project-card-header">
+      <h3>[Project 4 Title]</h3>
+      <span class="project-year">2026</span>
+    </div>
+    <p class="project-summary">
+      Summary
+    </p>
+    <ul class="project-bullets">
+      <li><strong>Approach:</strong> [Coming soon]</li>
+      <li><strong>Outcome:</strong> [Coming soon]</li>
+    </ul>
+    <div class="tags">
+      <span class="tag">Tag 1</span>
+      <span class="tag">Tag 2</span>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-sm" href="#" target="_blank" rel="noopener">Code</a>
+      <a class="btn btn-sm" href="#">Report</a>
+    </div>
+  </div>
+</article> -->
 
 </section>
 <!-- </div> -->

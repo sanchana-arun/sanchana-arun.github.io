@@ -3,6 +3,7 @@ description: Research Portfolio
 remote_theme: jekyll/minima
 plugins:
   - jekyll-remote-theme
+  - jekyll-sitemap
 
 minima:
   skin: solarized-light

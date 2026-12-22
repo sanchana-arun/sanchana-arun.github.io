@@ -187,12 +187,12 @@ layout: base
     line-height: 1.2;
   }
 
-  .featured-project h2 {
+  .featured-project h2,
+  .pub-item h2 {
     font-size: 1.15rem;
     border-bottom: none;
     margin: 0 0 0.6rem 0;
   }
-
   .project-media {
     margin: 1.5rem 0;
   }
@@ -661,7 +661,9 @@ html { scroll-behavior: smooth; }
       <a class="btn btn-sm" href="https://github.com/sanchana-arun/linux_kernel" target="_blank" rel="noopener">Code</a>
       <a class="btn btn-sm" href="{{ '/assets/trust-visualizer/visualization.html' | relative_url }}" target="_blank" rel="noopener">Visualizer</a>
     </div>
-    <p class="pub-abstract">
+    <div class="project-abstract">
+    <h2>Abstract</h2>
+    <p>
       Most modern approaches towards Linux file access security try
       to take the human out of the loop. They load a policy and then
       never think about it again. This kind of static policy mechanism
@@ -684,9 +686,10 @@ html { scroll-behavior: smooth; }
       develops over time, and the prototype is evaluated to validate the
       formulation, bounds, and runtime overhead.
     </p>
+    </div>
     <div class="project-pdf" style="width: 100%; margin: 1.5rem 0 0 0;">
       <div class="pdf-header">
-        <h4>Preprint PDF</h4>
+        <h2>Preprint PDF</h2>
         <a class="pdf-open-link" href="{{ '/assets/docs/2612.33557v1.pdf' | relative_url }}" target="_blank" rel="noopener">Open in new tab</a>
       </div>
       <object class="pdf-viewer"

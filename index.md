@@ -181,12 +181,13 @@ layout: base
     margin-bottom: 0.4rem;
   }
 
-  .featured-project h1 {
+  .featured-project h1,
+  .pub-item .pub-title {
     font-size: 1.75rem;
+    font-weight: 800;
     margin: 0 0 0.75rem 0;
     line-height: 1.2;
   }
-
   .featured-project h2,
   .pub-item h2 {
     font-size: 1.15rem;

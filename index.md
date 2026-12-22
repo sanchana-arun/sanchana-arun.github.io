@@ -540,6 +540,37 @@ layout: base
   }
 }
 
+html { scroll-behavior: smooth; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-top: none;
+  border-bottom: 2px solid var(--line);
+}
+
+.site-header .site-title,
+.site-header .site-title:visited,
+.site-header .page-link {
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#about, #current-work, #research, #projects, #side-projects {
+  scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+.featured-project,
+.project-card {
+  box-shadow: 5px 5px 0 var(--highlight);
+}
+
 </style>
 
 <section class="hero-grid" id="about">
@@ -550,7 +581,7 @@ layout: base
       Most technology is designed for an imagined average person. I'd rather build for the people it leaves out, and then keep going until it lets them (and me) do things no one expected a body to do. I'm a prosthetic user, and I've wanted to build my own limbs for as long as I can remember. I want limbs that learn how their wearer moves. I like low-level, close-to-the-hardware side of engineering and I want to make my way into biomechatronics.
     </p>
     <div class="btn-row">
-      <a class="btn btn-primary" href="{{ '/assets/cv.pdf' | relative_url }}" target="_blank" rel="noopener">Curriculum Vitae</a>
+      <a class="btn btn-primary" href="{{ '/assets/docs/cv.pdf' | relative_url }}" target="_blank" rel="noopener">Curriculum Vitae</a>
       <a class="btn" href="https://github.com/sanchana-arun" target="_blank" rel="noopener">GitHub</a>
       <a class="btn" href="mailto:sanchanaarun21@gmail.com">Email</a>
       <a class="btn" href="https://linkedin.com/in/sanchana-arun" target="_blank" rel="noopener">LinkedIn</a>
@@ -569,7 +600,7 @@ layout: base
 </section>
 
 
-<section class="featured-project">
+<section class="featured-project" id="current-work">
   <header class="project-header">
     <span class="project-tag">What I've been working on</span>
     <h1>Power Analysis of 3 Joints of a Human Leg with an Emphasis on Powering Prosthetic Hips</h1>
@@ -600,7 +631,6 @@ layout: base
       <h2>Technical Report</h2>
       <a class="pdf-open-link" href="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}" target="_blank" rel="noopener">Open in new tab</a>
     </div>
-
     <object class="pdf-viewer"
             data="{{ '/assets/docs/Power_Consumption_Analysis_Report.pdf' | relative_url }}#view=FitH"
             type="application/pdf">
@@ -613,7 +643,7 @@ layout: base
   <div class="tags">
       <span class="tag">C++</span>
       <span class="tag">MuJoCo</span>
-    </div>
+  </div>
 
 </section>
 
@@ -623,15 +653,56 @@ layout: base
   <h2 class="section-heading">Research <span class="section-tag">papers and preprints</span></h2>
 
   <article class="pub-item">
-    <div class="pub-meta">Manuscript in the final stages · IIT Bombay · 2026</div>
-    <h3 class="pub-title">[Paper Title: Coming soon - Will be up by around 20th December 2026]</h3>
-    <div class="pub-authors"><strong>Sanchana Arun</strong>, Guided by Prof. Rushikesh K. Joshi</div>
-    <p class="pub-abstract">
-      Abstract coming soon.
-    </p>
-    <div class="btn-row">
-      <a class="btn btn-sm" href="#">Preprint [PDF]</a>
+    <div class="pub-meta">Preprint · IIT Bombay · 2026</div>
+    <h3 class="pub-title">Remembering Who to Trust: A Human-in-the-Loop File Access Approval System with an Adaptive Trust Model for Linux</h3>
+    <div class="pub-authors"><strong>Sanchana Arun</strong> · Guided by Prof. Rushikesh K. Joshi</div>
+    <div class="btn-row" style="margin-bottom: 1.15rem;">
+      <a class="btn btn-sm" href="https://arxiv.org/abs/2612.33557" target="_blank" rel="noopener">arXiv</a>
       <a class="btn btn-sm" href="https://github.com/sanchana-arun/linux_kernel" target="_blank" rel="noopener">Code</a>
+      <a class="btn btn-sm" href="{{ '/assets/trust-visualizer/visualization.html' | relative_url }}" target="_blank" rel="noopener">Visualizer</a>
+    </div>
+    <p class="pub-abstract">
+      Most modern approaches towards Linux file access security try
+      to take the human out of the loop. They load a policy and then
+      never think about it again. This kind of static policy mechanism
+      is efficient but also has its own weaknesses. In this paper, we ask
+      what happens if, for a set of highly sensitive files, access requires
+      approval from the administrator. The idea that we develop in this
+      paper is that repeated human approval progressively build trust,
+      whereas repeated human disapproval lowers it, requiring subsequent
+      manual approvals to rebuild trust. In our model, an open() request
+      on a protected file passes through a role based pre-filter, after which
+      the calling process waits until an administrator either approves or
+      denies it. Further, the model incorporates a learning mode, wherein,
+      repeated manual approvals earn a window of automatic approval
+      and repeated manual denials earn a window of automatic denial.
+      These windows grow with continued trust or distrust up to defined
+      upper bounds. The paper presents a systematic formulation and a
+      prototype implementation of this model in the Linux 6.1 LTS kernel.
+      The performance of the base model is compared against that of
+      the learning model to show how approval fatigue drops as trust
+      develops over time, and the prototype is evaluated to validate the
+      formulation, bounds, and runtime overhead.
+    </p>
+    <div class="project-pdf" style="width: 100%; margin: 1.5rem 0 0 0;">
+      <div class="pdf-header">
+        <h4>Preprint PDF</h4>
+        <a class="pdf-open-link" href="{{ '/assets/docs/2612.33557v1.pdf' | relative_url }}" target="_blank" rel="noopener">Open in new tab</a>
+      </div>
+      <object class="pdf-viewer"
+              data="{{ '/assets/docs/2612.33557v1.pdf' | relative_url }}#view=FitH"
+              type="application/pdf">
+        <div class="pdf-fallback">
+          <p>Inline PDF viewing isn't supported on this browser.</p>
+          <a href="{{ '/assets/docs/2612.33557v1.pdf' | relative_url }}" target="_blank" rel="noopener">Open the preprint directly</a>
+        </div>
+      </object>
+    </div>
+        <div class="tags" style="margin: 1.25rem 0 0 0;">
+      <span class="tag">C</span>
+      <span class="tag">Linux Kernel</span>
+      <span class="tag">Systems Programming</span>
+      <span class="tag">Access Control</span>
     </div>
   </article>
 </section>

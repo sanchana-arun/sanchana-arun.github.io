@@ -1,0 +1,4033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptive Trust File-Access Simulator &amp; State Machine Visualizer</title>
+<style>
+  :root {
+    --bg: #fdf6e3;
+    --bg-alt: #f7f3e8;
+    --panel: #eee8d5;
+    --card: #fdfbf4;
+    --border: #ddd6c1;
+    --border-strong: #c8bfa6;
+    --text: #073642;
+    --text-body: #334e58;
+    --text-muted: #586e75;
+    --text-light: #839496;
+
+    --cyan: #2aa198;
+    --cyan-soft: #e0f4f2;
+    --blue: #268bd2;
+    --blue-soft: #e1effa;
+    --green: #859900;
+    --green-soft: #eef4d6;
+    --red: #dc322f;
+    --red-soft: #fbe3e3;
+    --orange: #cb4b16;
+    --orange-soft: #fae8df;
+    --violet: #6c71c4;
+    --violet-soft: #ececf9;
+    --yellow: #b58900;
+    --yellow-soft: #f9f1d2;
+    --magenta: #d33682;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(7, 54, 66, 0.06), 0 1px 2px rgba(7, 54, 66, 0.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .transport-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--card);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: 0 2px 8px rgba(7, 54, 66, 0.07);
+    padding: 10px 18px;
+  }
+
+  .transport-inner {
+    max-width: 1560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .transport-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .brand-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .brand-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .transport-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--panel);
+    border-color: var(--text-muted);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-play {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+    min-width: 92px;
+  }
+  .btn-play:hover:not(:disabled) { background: #6f8000; border-color: #6f8000; }
+  .btn-play.playing { background: var(--orange); border-color: var(--orange); }
+  .btn-play.playing:hover:not(:disabled) { background: #b34011; border-color: #b34011; }
+
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-green:hover:not(:disabled) { background: #6f8000; border-color: #6f8000; }
+
+  .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn-red:hover:not(:disabled) { background: #bd2825; border-color: #bd2825; }
+
+  .btn-yellow { background: var(--yellow); border-color: var(--yellow); color: #fff; }
+  .btn-yellow:hover:not(:disabled) { background: #997400; border-color: #997400; }
+
+  .btn-cyan { background: var(--cyan); border-color: var(--cyan); color: #fff; }
+  .btn-cyan:hover:not(:disabled) { background: #22847c; border-color: #22847c; }
+  .btn-cyan.done-pulse {
+    box-shadow: 0 0 0 3px var(--cyan-soft);
+  }
+
+  .btn-xs {
+    padding: 3px 7px;
+    font-size: 0.71rem;
+    border-radius: 5px;
+  }
+
+  .btn-speed {
+    padding: 4px 8px;
+    font-size: 0.73rem;
+    font-family: var(--font-mono);
+  }
+
+  .btn-speed.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .clock-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 240px;
+  }
+
+  .clock-text {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    min-width: 110px;
+    height: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--blue));
+    border-radius: 99px;
+    transition: width 0.08s linear;
+  }
+
+  .speed-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .speed-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 4px;
+  }
+
+  .speed-slider-wrap input[type="range"] {
+    width: 110px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .speed-readout {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 125px;
+  }
+
+  .admin-mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .segmented button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .segmented button.active {
+    background: var(--card);
+    color: var(--blue);
+    box-shadow: 0 1px 2px rgba(7, 54, 66, 0.12);
+  }
+
+  .segmented-xs button {
+    padding: 2px 7px;
+    font-size: 0.7rem;
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-body);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .shortcut-hint {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    color: var(--text-light);
+  }
+
+  .app-shell {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+    display: grid;
+    grid-template-columns: 315px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .main-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 13px 14px;
+    min-width: 0;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .card-sub {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge-cyan { background: var(--cyan-soft); color: #1b7871; }
+  .badge-blue { background: var(--blue-soft); color: #1a6da8; }
+  .badge-green { background: var(--green-soft); color: #5a6800; }
+  .badge-red { background: var(--red-soft); color: #a8201e; }
+  .badge-orange { background: var(--orange-soft); color: #a3390e; }
+  .badge-violet { background: var(--violet-soft); color: #4c5096; }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .preset-btn {
+    text-align: left;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-alt);
+    color: var(--text);
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .preset-btn small {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.66rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .preset-btn:hover {
+    background: var(--panel);
+    border-color: var(--blue);
+  }
+
+  .preset-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: #165e91;
+  }
+
+  .cfg-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .cfg-section summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 13px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--text);
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+
+  .cfg-section summary::-webkit-details-marker { display: none; }
+  .cfg-section summary::after {
+    content: "\25BE";
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+  .cfg-section:not([open]) summary::after { transform: rotate(-90deg); }
+  .cfg-section:not([open]) summary { border-bottom: none; }
+
+  .cfg-body {
+    padding: 10px 13px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .param-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .param-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-body);
+  }
+
+  .param-head code {
+    background: var(--panel);
+    padding: 0 4px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+  }
+
+  .num-input {
+    width: 68px;
+    padding: 3px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .cfg-body input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  .cfg-body select {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .rbac-matrix-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-alt);
+  }
+
+  .rbac-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    text-align: center;
+  }
+
+  .rbac-table th,
+  .rbac-table td {
+    padding: 4px 3px;
+    border: 1px solid var(--border);
+  }
+
+  .rbac-table th {
+    background: var(--panel);
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .rbac-table td[data-r] {
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.1s ease;
+  }
+
+  .rbac-table td.cell-1 { background: var(--green-soft); color: #5a6800; }
+  .rbac-table td.cell-0 { background: var(--red-soft); color: #a8201e; }
+  .rbac-table td.cell-selected {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 1px #fff;
+  }
+
+  .rbac-status-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .rbac-status-pill.allow { background: var(--green-soft); color: #5a6800; border: 1px solid #c5d477; }
+  .rbac-status-pill.deny { background: var(--red-soft); color: #a8201e; border: 1px solid #efb3b1; }
+
+
+  .top-viz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(350px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .pipeline-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pipeline-stage {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+  }
+
+  .pipeline-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ==================== KERNEL PATH BREAKDOWN ==================== */
+  .path-dist-box {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .path-dist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-body);
+  }
+
+  .path-bar-track {
+    display: flex;
+    width: 100%;
+    height: 9px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+  }
+
+  .path-seg {
+    height: 100%;
+    width: 0%;
+    transition: width 0.14s ease;
+  }
+
+  .path-dist-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    font-size: 0.71rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .path-dist-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .path-dist-item strong { color: var(--text); }
+
+  .path-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ==================== EMBEDDED LIVE SYSCALL STREAM ==================== */
+  .live-feed-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 185px;
+  }
+
+  .live-feed-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .live-feed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .log-box {
+    flex: 1;
+    height: 182px;
+    min-height: 165px;
+    max-height: 230px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    background: #073642;
+    color: #eee8d5;
+    border: 1px solid #002b36;
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.48;
+  }
+
+  .log-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 0;
+    border-bottom: 1px dashed rgba(147, 161, 161, 0.16);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-row:last-child { border-bottom: none; }
+  .log-ts { color: #93a1a1; flex-shrink: 0; }
+  .log-pair { color: #2aa198; font-weight: 700; flex-shrink: 0; }
+  .log-msg { color: #fdf6e3; flex: 1; min-width: 0; word-break: break-word; }
+  .log-meta { color: #839496; flex-shrink: 0; font-size: 0.66rem; }
+
+  .log-tag {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    min-width: 68px;
+    text-align: center;
+  }
+
+  .tag-autoapp { background: rgba(133, 153, 0, 0.25); color: #b7d124; }
+  .tag-autodeny { background: rgba(220, 50, 47, 0.25); color: #ff7c7a; }
+  .tag-yes { background: rgba(42, 161, 152, 0.28); color: #5ce1d6; }
+  .tag-no { background: rgba(203, 75, 22, 0.3); color: #ff9c70; }
+  .tag-to { background: rgba(181, 137, 0, 0.3); color: #f7ce46; }
+  .tag-rbac { background: rgba(211, 54, 130, 0.3); color: #ff8bc3; }
+  .tag-exp { background: rgba(108, 113, 196, 0.28); color: #b7bbfa; }
+
+  /* ==================== PAIR STATE & MINI SVG STATE DIAGRAM ==================== */
+  .pair-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .pair-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-alt);
+    color: var(--text-body);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .pair-pill:hover { background: var(--panel); }
+  .pair-pill.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: #165e91;
+  }
+
+  .pair-policy-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .pair-policy-bar select {
+    padding: 2px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .state-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .mini-sm-box {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px 6px;
+    margin-bottom: 9px;
+  }
+
+  .mini-sm-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-sm-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .sm-edge {
+    transition: stroke 0.18s ease, stroke-width 0.18s ease;
+  }
+
+  .streak-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .mini-box {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    margin-bottom: 9px;
+  }
+
+  .streak-grid .mini-box {
+    margin-bottom: 0;
+  }
+
+  .mini-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pips-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 16px;
+  }
+
+  .pip {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--card);
+    transition: all 0.14s ease;
+  }
+
+  .pip.filled-a {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px var(--green-soft);
+  }
+
+  .pip.filled-d {
+    background: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 0 0 2px var(--red-soft);
+  }
+
+  .win-drain-bar {
+    width: 100%;
+    height: 9px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .win-drain-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: var(--green);
+    transition: width 0.08s linear;
+  }
+
+  /* ==================== FIXED-HEIGHT /proc/file_open_approval PANEL ==================== */
+  .proc-box {
+    background: var(--bg-alt);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .proc-box.sleeping {
+    background: #f3f3fc;
+    border-color: var(--violet);
+  }
+
+  .proc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .proc-title-left {
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .proc-status-pill {
+    min-width: 98px;
+    flex-shrink: 0;
+  }
+
+  .proc-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .proc-mode-hint {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .proc-list {
+    height: 164px;
+    min-height: 164px;
+    max-height: 164px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .proc-empty {
+    margin: auto;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-light);
+    padding: 12px;
+  }
+
+  .proc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .proc-row:hover {
+    border-color: var(--violet);
+    background: var(--card);
+  }
+
+  .proc-row.inspected {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  .proc-row-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .proc-row-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .proc-row-sub {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .proc-row-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .proc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+
+  .proc-bulk-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .link-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .link-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+
+  /* ==================== KPI STRIP ==================== */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .kpi-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .kpi-lbl {
+    font-size: 0.69rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+  }
+
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 1.38rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-sub {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ==================== CHARTS ==================== */
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 0.73rem;
+    color: var(--text-body);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch-line {
+    display: inline-block;
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  .swatch-box {
+    display: inline-block;
+    width: 12px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .canvas-wrap canvas {
+    display: block;
+    width: 100%;
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 10;
+    background: rgba(7, 54, 66, 0.94);
+    color: #fdf6e3;
+    border: 1px solid #2aa198;
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.45;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: opacity 0.08s ease;
+  }
+
+  .formula-bar {
+    margin-top: 9px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+  @media (max-width: 1200px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+    .top-viz-grid {
+      grid-template-columns: 1fr;
+    }
+    .kpi-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .transport-bar { padding: 10px 12px; }
+    .app-shell { padding: 10px 12px 24px; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shortcut-hint { display: none; }
+    .proc-row { flex-direction: column; align-items: stretch; }
+    .proc-row-btns { justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<header class="transport-bar">
+  <div class="transport-inner">
+    <div class="transport-row">
+      <div class="brand">
+        <div class="brand-title">Adaptive Trust File-Access Simulator</div>
+        <div class="brand-sub">do_sys_openat2() &middot; Per-(User, File) Learning State Machine</div>
+      </div>
+
+      <div class="transport-controls">
+        <button id="btn-play" class="btn btn-play">&#9654; Play</button>
+        <button id="btn-step" class="btn" title="Advance to next discrete event (S)">&#9197; Step</button>
+        <button id="btn-reset" class="btn" title="Reset simulation (R)">&#8634; Reset</button>
+        <button id="btn-jump" class="btn" title="Fast-forward to end of horizon">&#9193; Jump to End</button>
+        <button id="btn-download-zip" class="btn btn-cyan" title="Download parameters.txt, syscalls.csv, and results.txt as a ZIP archive" disabled>&#11015; Download ZIP</button>
+      </div>
+
+      <div class="clock-cluster">
+        <span id="clock-display" class="clock-text">00:00:00 / 01:00:00</span>
+        <div class="progress-track">
+          <div id="clock-progress" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="transport-row">
+      <div class="speed-cluster">
+        <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Speed:</span>
+        <button class="btn btn-speed" data-speed="1">1x</button>
+        <button class="btn btn-speed" data-speed="5">5x</button>
+        <button class="btn btn-speed" data-speed="20">20x</button>
+        <button class="btn btn-speed active" data-speed="60">60x</button>
+        <button class="btn btn-speed" data-speed="200">200x</button>
+        <button class="btn btn-speed" data-speed="600">600x</button>
+        <button class="btn btn-speed" data-speed="1500">1500x</button>
+        <div class="speed-slider-wrap">
+          <input type="range" id="rng-speed" min="0" max="1000" value="538" aria-label="LogariPropic Speed Slider">
+          <span id="speed-readout" class="speed-readout">60x &middot; Full run ~1.0m</span>
+        </div>
+      </div>
+
+      <div class="admin-mode-bar">
+        <div class="segmented" role="group" aria-label="Admin Mode">
+          <button id="mode-auto" class="active">Auto-Admin</button>
+          <button id="mode-manual">Live Manual Admin</button>
+        </div>
+        <label class="checkbox-label" id="lbl-autopause">
+          <input type="checkbox" id="chk-autopause" checked>
+          Auto-pause on prompt
+        </label>
+        <span class="shortcut-hint">Space: Play/Pause &middot; R: Reset &middot; S: Step</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== MAIN APPLICATION SHELL ==================== -->
+<div class="app-shell">
+  <!-- LEFT CONFIGURATION SIDEBAR -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-title">Scenario Presets <span class="card-sub">Click &amp; Play</span></div>
+      <div class="preset-grid">
+        <button class="preset-btn active" data-preset="demo1h">
+          1-Hour Interactive Demo
+          <small>T=1h, 60x, occasional deny</small>
+        </button>
+        <button class="preset-btn" data-preset="const15m">
+          15-Min Constant (Sec 7.1)
+          <small>T0=5s, Tmax=120s, 30x</small>
+        </button>
+        <button class="preset-btn" data-preset="const6h">
+          6-Hour Extended (Sec 7.1)
+          <small>T0=60s, Tmax=3600s, 360x</small>
+        </button>
+        <button class="preset-btn" data-preset="synth2h">
+          2-Hour 6-Phase (Sec 7.2)
+          <small>P1&ndash;P6 mixed traffic, 120x</small>
+        </button>
+        <button class="preset-btn" data-preset="sparse">
+          Sparse Traffic (Rem 7.1)
+          <small>&lambda; &lt; m/Tmax fallback</small>
+        </button>
+        <button class="preset-btn" data-preset="denial">
+          Denial Burst (Prop 7.4)
+          <small>z=3, rapid unauthorized</small>
+        </button>
+        <button class="preset-btn" data-preset="multiCor">
+          Multi-Pair (Cor. 7.2)
+          <small>4 active (u,f) pairs, 20x</small>
+        </button>
+        <button class="preset-btn" data-preset="multiMan">
+          Multi-Pair Manual Demo
+          <small>3 pairs, Live Manual, 5x</small>
+        </button>
+        <button class="preset-btn" data-preset="sec73Mix">
+          Sec 7.3 Security Mix
+          <small>p=5: 3 app + 1 den + D8</small>
+        </button>
+        <button class="preset-btn" data-preset="cor65">
+          Isolated Denials (Cor. 7.5)
+          <small>p=4, K=25, Cor. 7.5 bound</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- State Machine Parameters -->
+    <details class="cfg-section" open>
+      <summary>State Machine Parameters</summary>
+      <div class="cfg-body">
+        <div class="param-row">
+          <div class="param-head"><span>Trust threshold <code>m</code></span><input type="number" class="num-input" id="num-m" min="1" max="10" step="1" value="3"></div>
+          <input type="range" id="rng-m" min="1" max="10" step="1" value="3">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Initial approval <code>T0</code> (s)</span><input type="number" class="num-input" id="num-T0" min="1" max="300" step="1" value="30"></div>
+          <input type="range" id="rng-T0" min="1" max="300" step="1" value="30">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Approval GP mult <code>w</code></span><input type="number" class="num-input" id="num-w" min="1" max="5" step="0.1" value="2"></div>
+          <input type="range" id="rng-w" min="1" max="5" step="0.1" value="2">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Max approval cap <code>Tmax</code> (s)</span><input type="number" class="num-input" id="num-Tmax" min="10" max="7200" step="10" value="600"></div>
+          <input type="range" id="rng-Tmax" min="10" max="7200" step="10" value="600">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Distrust threshold <code>n</code></span><input type="number" class="num-input" id="num-n" min="1" max="10" step="1" value="3"></div>
+          <input type="range" id="rng-n" min="1" max="10" step="1" value="3">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Initial denial <code>D0</code> (s)</span><input type="number" class="num-input" id="num-D0" min="1" max="300" step="1" value="30"></div>
+          <input type="range" id="rng-D0" min="1" max="300" step="1" value="30">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Denial GP mult <code>z</code></span><input type="number" class="num-input" id="num-z" min="1" max="5" step="0.1" value="3"></div>
+          <input type="range" id="rng-z" min="1" max="5" step="0.1" value="3">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Max denial cap <code>Dmax</code> (s)</span><input type="number" class="num-input" id="num-Dmax" min="10" max="7200" step="10" value="900"></div>
+          <input type="range" id="rng-Dmax" min="10" max="7200" step="10" value="900">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Wait timeout (s)</span><input type="number" class="num-input" id="num-timeout" min="10" max="600" step="10" value="300"></div>
+          <input type="range" id="rng-timeout" min="10" max="600" step="10" value="300">
+        </div>
+      </div>
+    </details>
+
+    <!-- Traffic & Admin Policy -->
+    <details class="cfg-section" open>
+      <summary>Traffic &amp; Admin Policy</summary>
+      <div class="cfg-body">
+        <div class="param-row">
+          <div class="param-head"><span>Active <code>(u, f)</code> Pairs <code>p</code></span><input type="number" class="num-input" id="num-pairCount" min="1" max="5" step="1" value="1"></div>
+          <input type="range" id="rng-pairCount" min="1" max="5" step="1" value="1">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Duration <code>T</code> (s)</span><input type="number" class="num-input" id="num-T" min="60" max="21600" step="60" value="3600"></div>
+          <input type="range" id="rng-T" min="60" max="21600" step="60" value="3600">
+        </div>
+        <div class="param-row" id="row-dist">
+          <div class="param-head"><span>Arrival Distribution</span></div>
+          <select id="sel-dist">
+            <option value="poisson">Poisson / Exponential</option>
+            <option value="constant">Constant Interval</option>
+            <option value="bursty">Bursty (Alternating)</option>
+          </select>
+        </div>
+        <div class="param-row" id="row-gap">
+          <div class="param-head"><span>Mean Inter-arrival (s)</span><input type="number" class="num-input" id="num-gap" min="0.5" max="600" step="0.5" value="3"></div>
+          <input type="range" id="rng-gap" min="0.5" max="300" step="0.5" value="3">
+        </div>
+        <div class="param-row">
+          <div class="param-head"><span>Admin Decision Policy</span></div>
+          <select id="sel-policy">
+            <option value="isolated_k">Approve + Isolated Denial every K</option>
+            <option value="always_approve">Always Approve</option>
+            <option value="always_deny">Always Deny</option>
+            <option value="random_deny">Random Denial %</option>
+            <option value="six_phase">6-Phase Synthetic (Sec 7.2)</option>
+            <option value="sec73_mixed">Mixed Security (Benign + Deny + RBAC=0)</option>
+          </select>
+        </div>
+        <div class="param-row" id="row-think">
+          <div class="param-head"><span>Admin Think Delay (s)</span><input type="number" class="num-input" id="num-think" min="0" max="60" step="0.5" value="2.5"></div>
+          <input type="range" id="rng-think" min="0" max="30" step="0.5" value="2.5">
+        </div>
+        <div class="param-row" id="row-everyk">
+          <div class="param-head"><span>Isolated Denial every <code>K</code></span><input type="number" class="num-input" id="num-everyK" min="2" max="40" step="1" value="10"></div>
+          <input type="range" id="rng-everyK" min="2" max="40" step="1" value="10">
+        </div>
+        <div class="param-row" id="row-randpct" style="display:none;">
+          <div class="param-head"><span>Random Denial %</span><input type="number" class="num-input" id="num-randPct" min="0" max="100" step="1" value="20"></div>
+          <input type="range" id="rng-randPct" min="0" max="100" step="1" value="20">
+        </div>
+      </div>
+    </details>
+
+    <!-- Role x Domain RBAC Pre-Filter -->
+    <details class="cfg-section" open>
+      <summary>Role &times; Domain RBAC Matrix</summary>
+      <div class="cfg-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <select id="sel-role" aria-label="User Role"></select>
+          <select id="sel-domain" aria-label="File Domain"></select>
+        </div>
+        <div class="rbac-matrix-wrap">
+          <table class="rbac-table" id="rbac-table"></table>
+        </div>
+        <div id="rbac-pill" class="rbac-status-pill allow">
+          <span>Matrix[R4][D3] = 1</span>
+          <span>ROUTE TO QUEUE</span>
+        </div>
+      </div>
+    </details>
+  </aside>
+
+  <!-- MAIN LIVE VISUALIZATION AREA -->
+  <main class="main-stack">
+    <!-- Top Row: Animated Request Pipeline + Live Pair State & /proc -->
+    <div class="top-viz-grid">
+      <div class="card pipeline-card">
+        <div class="card-title">
+          <span>Live Request Pipeline (<code style="font-family:var(--font-mono); font-size:0.8rem;">do_sys_openat2()</code>)</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="phase-badge" class="badge badge-blue" style="display:none;">P1: Normal Approve</span>
+            <span id="throughput-badge" class="badge badge-cyan">0.0 req/real-s</span>
+          </div>
+        </div>
+
+        <div class="pipeline-stage">
+          <svg id="pipeline-svg" class="pipeline-svg" viewBox="0 0 680 265" aria-label="Animated Kernel Pipeline">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#839496"/>
+              </marker>
+            </defs>
+
+            <!-- Static Connector Paths -->
+            <path id="p-entry" d="M 88 132 L 152 132" fill="none" stroke="#c8bfa6" stroke-width="2.5" marker-end="url(#arr)"/>
+            <path id="p-autoapp" d="M 218 110 C 245 46, 265 44, 315 44 L 560 44" fill="none" stroke="#c5d477" stroke-width="2.5" marker-end="url(#arr)"/>
+            <path id="p-neutral" d="M 244 132 L 292 132" fill="none" stroke="#c9cbe9" stroke-width="2.5" marker-end="url(#arr)"/>
+            <path id="p-rbac-deny" d="M 342 154 L 342 186 L 560 186" fill="none" stroke="#efb3b1" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+            <path id="p-queue" d="M 392 132 L 434 132" fill="none" stroke="#c9cbe9" stroke-width="2.5" marker-end="url(#arr)"/>
+            <path id="p-yes" d="M 526 118 C 546 118, 548 56, 560 52" fill="none" stroke="#859900" stroke-width="2" marker-end="url(#arr)"/>
+            <path id="p-no" d="M 526 138 C 546 138, 548 186, 560 186" fill="none" stroke="#cb4b16" stroke-width="2" marker-end="url(#arr)"/>
+            <path id="p-autodeny" d="M 218 154 C 245 224, 265 228, 315 228 L 560 228" fill="none" stroke="#efb3b1" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <!-- Nodes -->
+            <g>
+              <rect x="10" y="110" width="76" height="44" rx="8" fill="#eee8d5" stroke="#839496" stroke-width="1.5"/>
+              <text x="48" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="#073642">open()</text>
+              <text x="48" y="144" text-anchor="middle" font-size="9.5" fill="#586e75">Arrival</text>
+            </g>
+
+            <g id="svg-node-check">
+              <rect x="154" y="108" width="90" height="48" rx="8" fill="#fdfbf4" stroke="#268bd2" stroke-width="2"/>
+              <text x="199" y="129" text-anchor="middle" font-size="10.5" font-weight="700" fill="#073642">Pair State</text>
+              <text x="199" y="144" text-anchor="middle" font-size="9" font-family="monospace" fill="#268bd2">(u, f) lookup</text>
+            </g>
+
+            <g id="svg-node-autoapp">
+              <rect x="315" y="24" width="136" height="40" rx="8" fill="#eef4d6" stroke="#859900" stroke-width="1.5"/>
+              <text x="383" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5a6800">AUTO-APPROVED</text>
+              <text x="383" y="55" text-anchor="middle" font-size="9" fill="#586e75">Bypass wait queue</text>
+            </g>
+
+            <g id="svg-node-rbac">
+              <rect x="294" y="110" width="98" height="44" rx="8" fill="#ececf9" stroke="#6c71c4" stroke-width="1.5"/>
+              <text x="343" y="129" text-anchor="middle" font-size="10" font-weight="700" fill="#4c5096">Role &times; Domain</text>
+              <text x="343" y="143" text-anchor="middle" font-size="9" font-family="monospace" fill="#586e75">Matrix check</text>
+            </g>
+
+            <g id="svg-node-queue">
+              <rect x="436" y="106" width="90" height="52" rx="8" fill="#f7f3e8" stroke="#6c71c4" stroke-width="1.8"/>
+              <text x="481" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#073642">Wait Queue</text>
+              <text id="svg-queue-sub" x="481" y="139" text-anchor="middle" font-size="9" font-family="monospace" fill="#6c71c4">Idle</text>
+              <text x="481" y="151" text-anchor="middle" font-size="8.5" fill="#586e75">/proc admin</text>
+            </g>
+
+            <!-- Outcomes -->
+            <g>
+              <rect x="564" y="24" width="106" height="40" rx="8" fill="#eef4d6" stroke="#859900" stroke-width="2"/>
+              <text x="617" y="42" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5a6800">Allowed (fd)</text>
+              <text id="svg-out-allow" x="617" y="55" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#586e75">0</text>
+            </g>
+
+            <g>
+              <rect x="564" y="166" width="106" height="40" rx="8" fill="#fae8df" stroke="#cb4b16" stroke-width="1.8"/>
+              <text x="617" y="184" text-anchor="middle" font-size="10" font-weight="800" fill="#a3390e">Denied / TO</text>
+              <text id="svg-out-deny" x="617" y="197" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#586e75">0</text>
+            </g>
+
+            <g>
+              <rect x="564" y="212" width="106" height="36" rx="8" fill="#fbe3e3" stroke="#dc322f" stroke-width="1.8"/>
+              <text x="617" y="228" text-anchor="middle" font-size="10" font-weight="800" fill="#a8201e">Auto-Denied</text>
+              <text id="svg-out-autoden" x="617" y="241" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#586e75">0</text>
+            </g>
+
+            <text x="351" y="177" font-size="8.5" font-family="monospace" fill="#dc322f">0 (block)</text>
+            <text x="403" y="125" font-size="8.5" font-family="monospace" fill="#6c71c4">1</text>
+            <text x="383" y="242" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#a8201e">Immediate EPERM</text>
+
+            <g id="particle-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Live Request Path Breakdown (100% request-conserving including Sec 5.4 coalesced dedup) -->
+        <div class="path-dist-box">
+          <div class="path-dist-head">
+            <span>Kernel Path Breakdown</span>
+            <span id="dist-total-lbl" style="font-family:var(--font-mono);">0 resolved</span>
+          </div>
+          <div class="path-bar-track">
+            <div id="bar-autoapp" class="path-seg" style="background:var(--green);"></div>
+            <div id="bar-manual" class="path-seg" style="background:var(--violet);"></div>
+            <div id="bar-coalesced" class="path-seg" style="background:var(--cyan);"></div>
+            <div id="bar-autoden" class="path-seg" style="background:var(--red);"></div>
+            <div id="bar-rbac" class="path-seg" style="background:var(--magenta);"></div>
+          </div>
+          <div class="path-dist-legend">
+            <span class="path-dist-item"><span class="path-dot" style="background:var(--green);"></span>Auto-App: <strong id="pct-autoapp">0%</strong></span>
+            <span class="path-dist-item"><span class="path-dot" style="background:var(--violet);"></span>Manual: <strong id="pct-manual">0%</strong></span>
+            <span class="path-dist-item" title="Concurrent open() requests woken together via Section 5.4 wait-queue deduplication"><span class="path-dot" style="background:var(--cyan);"></span>Coalesced: <strong id="pct-coalesced">0%</strong></span>
+            <span class="path-dist-item"><span class="path-dot" style="background:var(--red);"></span>Auto-Den: <strong id="pct-autoden">0%</strong></span>
+            <span class="path-dist-item"><span class="path-dot" style="background:var(--magenta);"></span>RBAC=0: <strong id="pct-rbac">0%</strong></span>
+          </div>
+        </div>
+
+        <!-- Embedded Live Syscall Event Stream & Quick Injectors -->
+        <div class="live-feed-wrap">
+          <div class="live-feed-head">
+            <span>Live Syscall Stream <span class="card-sub">(Last 100)</span></span>
+            <div class="live-feed-actions">
+              <button id="btn-inject-1" class="btn btn-xs" title="Fire 1 open() on currently inspected pair">+1 open()</button>
+              <button id="btn-inject-5" class="btn btn-xs" title="Fire 5 rapid open() calls on currently inspected pair">+5 Burst</button>
+              <label class="checkbox-label" style="font-size:0.71rem;">
+                <input type="checkbox" id="chk-manual-only">
+                Manual Only
+              </label>
+            </div>
+          </div>
+          <div id="event-log" class="log-box">
+            <div style="color:#93a1a1; padding:8px 0;">Press Play (Space), Step (S), or click +1 open() to stream requests...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Pair State Machine & /proc/file_open_approval -->
+      <div class="card">
+        <div class="card-title">
+          <span>Pair State &amp; <code style="font-family:var(--font-mono); font-size:0.78rem;">/proc/file_open_approval</code></span>
+          <span id="pair-label" class="card-sub">R4 &rarr; D3</span>
+        </div>
+
+        <!-- Multi-pair selector pills (shown when p > 1) -->
+        <div id="pair-pills" class="pair-pills" style="display:none;"></div>
+
+        <!-- Per-pair admin policy override bar (shown when p > 1) -->
+        <div id="pair-policy-bar" class="pair-policy-bar">
+          <span id="pair-policy-lbl">Pair Policy (FID 7):</span>
+          <select id="sel-pair-policy" aria-label="Per-Pair Admin Policy Override">
+            <option value="inherit">Inherit Global</option>
+            <option value="always_approve">Always Approve</option>
+            <option value="always_deny">Always Deny</option>
+            <option value="isolated_k">Isolated Denial every K</option>
+          </select>
+        </div>
+
+        <!-- Mini Live SVG State Diagram (Figure 2) -->
+        <div class="mini-sm-box">
+          <div class="mini-sm-meta">
+            <span id="sm-inspect-lbl">Inspecting: FID 7 &middot; UID 1000</span>
+            <span>
+              Next W: <strong id="lbl-nextW" style="color:var(--green);">30s</strong> &middot;
+              Next V: <strong id="lbl-nextV" style="color:var(--red);">30s</strong>
+            </span>
+          </div>
+          <svg id="mini-sm-svg" class="mini-sm-svg" viewBox="0 0 380 152" aria-label="Per-Pair State Machine Diagram">
+            <defs>
+              <marker id="sm-arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#839496"/>
+              </marker>
+            </defs>
+
+            <!-- Edges -->
+            <path id="edge-n-a" class="sm-edge" d="M 118 32 Q 190 8 258 32" fill="none" stroke="#93a1a1" stroke-width="1.8" marker-end="url(#sm-arr-gray)"/>
+            <text x="190" y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="#586e75">m yes (W&times;w)</text>
+
+            <path id="edge-a-n" class="sm-edge" d="M 258 52 Q 190 74 118 52" fill="none" stroke="#93a1a1" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#sm-arr-gray)"/>
+            <text x="190" y="72" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#839496">expires</text>
+
+            <path id="edge-n-d" class="sm-edge" d="M 74 66 Q 58 106 138 122" fill="none" stroke="#93a1a1" stroke-width="1.8" marker-end="url(#sm-arr-gray)"/>
+            <text x="58" y="114" text-anchor="middle" font-size="9" font-family="monospace" fill="#586e75">n no (V&times;z)</text>
+
+            <path id="edge-d-n" class="sm-edge" d="M 152 106 Q 124 84 96 66" fill="none" stroke="#93a1a1" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#sm-arr-gray)"/>
+            <text x="148" y="92" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#839496">expires</text>
+
+            <!-- Node: NEUTRAL -->
+            <g id="sm-node-NEUTRAL">
+              <rect class="sm-halo" x="22" y="18" width="94" height="46" rx="23" fill="none" stroke="#6c71c4" stroke-width="4" opacity="0"/>
+              <rect class="sm-body" x="26" y="22" width="86" height="38" rx="19" fill="#ececf9" stroke="#6c71c4" stroke-width="2.2"/>
+              <text x="69" y="45" text-anchor="middle" font-size="11" font-weight="800" fill="#4c5096">Neutral</text>
+            </g>
+
+            <!-- Node: AUTOAPP -->
+            <g id="sm-node-AUTOAPP">
+              <rect class="sm-halo" x="256" y="18" width="106" height="46" rx="23" fill="none" stroke="#859900" stroke-width="4" opacity="0"/>
+              <rect class="sm-body" x="260" y="22" width="98" height="38" rx="19" fill="#eef4d6" stroke="#859900" stroke-width="1.6"/>
+              <text x="309" y="45" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5a6800">Auto-approved</text>
+            </g>
+
+            <!-- Node: AUTODENY -->
+            <g id="sm-node-AUTODENY">
+              <rect class="sm-halo" x="138" y="102" width="104" height="44" rx="22" fill="none" stroke="#dc322f" stroke-width="4" opacity="0"/>
+              <rect class="sm-body" x="142" y="106" width="96" height="36" rx="18" fill="#fbe3e3" stroke="#dc322f" stroke-width="1.6"/>
+              <text x="190" y="128" text-anchor="middle" font-size="10.5" font-weight="800" fill="#a8201e">Auto-denied</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="streak-grid">
+          <div class="mini-box">
+            <div class="mini-label"><span>Approval Streak</span><span id="lbl-streak-a">0 / 3</span></div>
+            <div id="pips-a" class="pips-row"></div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label"><span>Denial Streak</span><span id="lbl-streak-d">0 / 3</span></div>
+            <div id="pips-d" class="pips-row"></div>
+          </div>
+        </div>
+
+        <div class="mini-box">
+          <div class="mini-label">
+            <span>Active Window Remaining</span>
+            <span id="lbl-win-rem" style="font-family:var(--font-mono);">None</span>
+          </div>
+          <div class="win-drain-bar">
+            <div id="win-drain-fill" class="win-drain-fill"></div>
+          </div>
+        </div>
+
+        <!-- Fixed-Height Interactive Scrollable /proc/file_open_approval Queue -->
+        <div id="proc-box" class="proc-box">
+          <div class="proc-header">
+            <div class="proc-title-left">
+              <span>/proc/file_open_approval</span>
+            </div>
+            <span id="proc-status-badge" class="badge badge-violet proc-status-pill">IDLE (0)</span>
+          </div>
+
+          <div class="proc-controls-row">
+            <div class="segmented segmented-xs" title="Deduplicated matches Paper Sec 5.4; Per-PID lets you decide individual sleeping PIDs">
+              <button id="qmode-dedup" class="active">Deduplicated (u,f)</button>
+              <button id="qmode-pid">Per-PID Queue</button>
+            </div>
+            <span id="proc-mode-hint" class="proc-mode-hint" title="Paper Sec 5.4: 1 decision wakes all sleeping procs for that (u,f) pair">Sec 5.4 dedup</span>
+          </div>
+
+          <div id="proc-list" class="proc-list">
+            <div class="proc-empty">No processes sleeping in wait queue.</div>
+          </div>
+
+          <div id="proc-footer" class="proc-footer">
+            <span id="proc-summary">0 pending</span>
+            <div class="proc-bulk-links">
+              <button id="btn-approve-all" class="link-btn" style="color:var(--green);" disabled>Approve All</button>
+              <button id="btn-deny-all" class="link-btn" style="color:var(--red);" disabled>Deny All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-item">
+        <div class="kpi-lbl">Total Requests N(t)</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-lambda">&lambda; = 0.000 req/s</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-lbl">Manual Prompts F(t)</div>
+        <div class="kpi-val" id="kpi-manual" style="color:var(--violet);">0</div>
+        <div class="kpi-sub" id="kpi-manual-split">Y:0 N:0 TO:0</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-lbl">Auto-Approved</div>
+        <div class="kpi-val" id="kpi-autoapp" style="color:var(--green);">0</div>
+        <div class="kpi-sub" id="kpi-autoden-sub">Auto-Den: 0 | RBAC: 0</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-lbl">Fatigue Reduction</div>
+        <div class="kpi-val" id="kpi-red" style="color:var(--cyan);">0.0%</div>
+        <div class="kpi-sub" id="kpi-saved-sub">0 prompts saved</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-lbl" id="kpi-bound-lbl">Prop 7.1 Bound</div>
+        <div class="kpi-val" id="kpi-bound" style="color:var(--blue);">0</div>
+        <div class="kpi-sub" id="kpi-rho-sub">&rho; = &mdash;</div>
+      </div>
+    </div>
+
+    <!-- Chart 1: Cumulative Manual Decisions -->
+    <div class="card">
+      <div class="card-title">
+        <span>Cumulative Manual Decisions vs. Base Model &amp; Theoretical Bound</span>
+        <span class="card-sub">Live progressive plot &middot; Hover to inspect</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="swatch-line" style="border-top:2px dashed var(--red); height:0;"></span>Base Model F_base(t) = N(t)</span>
+        <span class="legend-item"><span class="swatch-line" style="background:var(--blue);"></span>Proposed Learning Model F_prop(t)</span>
+        <span class="legend-item"><span class="swatch-line" style="border-top:2px dotted var(--yellow); height:0;"></span><span id="legend-bound-lbl">Proposition Bound</span></span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="chart-cum" height="245"></canvas>
+        <div id="tip-cum" class="chart-tooltip"></div>
+      </div>
+      <div id="formula-bar" class="formula-bar"></div>
+    </div>
+
+    <!-- Chart 2: State & Window Timeline -->
+    <div class="card">
+      <div class="card-title">
+        <span>State History &amp; Geometric Window Size Timeline <span id="timeline-pair-tag" class="badge badge-blue" style="margin-left:6px; display:none;">FID 7 &middot; U1000</span></span>
+        <span class="card-sub">Top: State + ticks &middot; Bottom: Next W (green) &amp; V (red)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="swatch-box" style="background:var(--green-soft); border:1px solid var(--green);"></span>AUTOAPP</span>
+        <span class="legend-item"><span class="swatch-box" style="background:var(--red-soft); border:1px solid var(--red);"></span>AUTODENY</span>
+        <span class="legend-item"><span class="swatch-box" style="background:var(--panel); border:1px solid var(--border-strong);"></span>NEUTRAL</span>
+        <span class="legend-item"><span class="swatch-line" style="background:var(--cyan);"></span>Manual Yes</span>
+        <span class="legend-item"><span class="swatch-line" style="background:var(--orange);"></span>Manual No</span>
+        <span class="legend-item"><span class="swatch-line" style="background:var(--text-light);"></span>Timeout</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="chart-time" height="190"></canvas>
+        <div id="tip-time" class="chart-tooltip"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== RBAC DATA (Tables 1, 2, 3) ==================== */
+  const ROLES = [
+    { code: "R1", name: "Daemons" },
+    { code: "R2", name: "Web" },
+    { code: "R3", name: "Database" },
+    { code: "R4", name: "Regular User" },
+    { code: "R5", name: "Admin" },
+    { code: "R6", name: "Root" }
+  ];
+
+  const DOMAINS = [
+    { code: "D1", name: "Web" },
+    { code: "D2", name: "Database" },
+    { code: "D3", name: "Sys Config" },
+    { code: "D4", name: "User Home" },
+    { code: "D5", name: "Executables" },
+    { code: "D6", name: "Logs" },
+    { code: "D7", name: "Kernel/Dev" },
+    { code: "D8", name: "Meta/Protector" }
+  ];
+
+  const RBAC_MATRIX = [
+    [0, 0, 1, 0, 1, 1, 1, 0],
+    [1, 0, 0, 0, 1, 1, 0, 0],
+    [0, 1, 0, 0, 1, 1, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1]
+  ];
+
+  const PAIR_TEMPLATES = [
+    { fid: 7,  uid: 1000, inode: 131074, roleIdx: 3, domainIdx: 2, path: "/etc/shadow" },
+    { fid: 12, uid: 1001, inode: 524290, roleIdx: 3, domainIdx: 3, path: "/home/alice/keys" },
+    { fid: 3,  uid: 33,   inode: 204811, roleIdx: 1, domainIdx: 0, path: "/var/www/cfg" },
+    { fid: 9,  uid: 108,  inode: 319044, roleIdx: 2, domainIdx: 1, path: "/var/lib/mysql/cred" },
+    { fid: 1,  uid: 1000, inode: 786435, roleIdx: 3, domainIdx: 7, path: "/etc/security/f_list.txt" }
+  ];
+
+  /* ==================== SEEDED PRNG ==================== */
+  function createRNG(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s += 0x6D2B79F5;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function expBounded(rngFn, mean, minV, maxV) {
+    const u = Math.max(1e-9, 1 - rngFn());
+    return Math.min(maxV, Math.max(minV, -mean * Math.log(u)));
+  }
+
+  function uniform(rngFn, minV, maxV) {
+    return minV + rngFn() * (maxV - minV);
+  }
+
+  /* ==================== CONFIGURATION ==================== */
+  const cfg = {
+    pairCount: 1,
+    m: 3, n: 3,
+    T0: 30, w: 2, Tmax: 600,
+    D0: 30, z: 3, Dmax: 900,
+    timeout: 300,
+    T: 3600,
+    dist: "poisson",        // poisson | constant | bursty
+    gap: 3,
+    policy: "isolated_k",   // isolated_k | always_approve | always_deny | random_deny | six_phase | sec73_mixed
+    think: 2.5,
+    everyK: 10,
+    randPct: 20,
+    roleIdx: 3,
+    domainIdx: 2,
+    adminMode: "auto",      // auto | manual
+    queueMode: "dedup",     // dedup | pid
+    autoPausePrompt: true,
+    speed: 60
+  };
+
+  /* ==================== SIMULATION RUNTIME STATE ==================== */
+  let rng = createRNG(133742);
+  let playing = false;
+  let lastFrameTs = null;
+  let simTime = 0;
+  let nextPid = 4100;
+
+  let pairs = [];
+  let selectedPairIdx = 0;
+  let pairPolicyOverrides = {}; // idx -> "inherit" | "always_approve" | "always_deny" | "isolated_k"
+
+  let nextArrivalAt = 0;
+  let burstToggle = false;
+  let burstCount = 0;
+
+  let stats = {
+    total: 0, manual: 0, yes: 0, no: 0, timeout: 0,
+    coalesced: 0, coalescedYes: 0, coalescedNo: 0,
+    isoDenials: 0,
+    autoApp: 0, autoDen: 0, rbacBlock: 0
+  };
+
+  let p2ManualSeen = 0, p2DenialsDone = 0, p2TimeoutDone = false;
+
+  let cumSeries = [];
+  let logEntries = [];
+  let fullSyscallHistory = [];
+  let recentArrivalRealTs = [];
+
+  const MAX_PARTICLES = 26;
+  let particles = [];
+  let lastParticleSpawnMs = 0;
+
+  let edgeFlash = { id: null, untilMs: 0, color: null };
+  let lastQueueKey = "";
+  let lastLogSignature = "";
+  let lastPillsKey = "";
+
+  function makePair(idx) {
+    const tpl = PAIR_TEMPLATES[idx % PAIR_TEMPLATES.length];
+    const cycle = Math.floor(idx / PAIR_TEMPLATES.length);
+    return {
+      idx,
+      fid: tpl.fid + cycle * 20,
+      uid: tpl.uid + cycle * 10,
+      inode: tpl.inode + cycle * 1000,
+      roleIdx: (idx === 0 && cfg.pairCount === 1) ? cfg.roleIdx : tpl.roleIdx,
+      domainIdx: (idx === 0 && cfg.pairCount === 1) ? cfg.domainIdx : tpl.domainIdx,
+      path: cycle > 0 ? `${tpl.path}_${cycle + 1}` : tpl.path,
+      policyOverride: pairPolicyOverrides[idx] || "inherit",
+      isolatedPromptCounter: 0,
+      state: "NEUTRAL", // NEUTRAL | AUTOAPP | AUTODENY
+      a: 0,
+      d: 0,
+      W: cfg.T0,
+      V: cfg.D0,
+      windowStart: 0,
+      windowEnd: 0,
+      sleepingProcs: [],
+      stateIntervals: [{ start: 0, end: 0, state: "NEUTRAL" }],
+      windowSeries: [{ t: 0, W: cfg.T0, V: cfg.D0 }],
+      eventTicks: [],
+      metrics: {
+        total: 0, yes: 0, no: 0, timeout: 0,
+        coalesced: 0, autoApp: 0, autoDen: 0, rbacBlock: 0
+      }
+    };
+  }
+
+  function getEffectivePairPolicy(pair) {
+    if (!pair) return cfg.policy;
+    if (RBAC_MATRIX[pair.roleIdx][pair.domainIdx] === 0) return "rbac_block";
+    if (pair.policyOverride && pair.policyOverride !== "inherit") {
+      return pair.policyOverride;
+    }
+    if (cfg.policy === "sec73_mixed") {
+      // Find the last RBAC-allowed pair to serve as the unauthorized / compromised target
+      let lastAllowedIdx = -1;
+      for (let i = 0; i < pairs.length; i++) {
+        if (RBAC_MATRIX[pairs[i].roleIdx][pairs[i].domainIdx] === 1) {
+          lastAllowedIdx = i;
+        }
+      }
+      if (pairs.length >= 2 && pair.idx === lastAllowedIdx) {
+        return "always_deny";
+      }
+      return "always_approve";
+    }
+    return cfg.policy;
+  }
+
+  /* ==================== THEORETICAL MATH (Section 6) ==================== */
+  function computeGPParams(th, b0, mult, rawCap) {
+    const cap = Math.max(b0, rawCap);
+    let J;
+    if (cap <= b0 || mult <= 1.0001) {
+      J = 1;
+    } else {
+      J = Math.ceil(Math.log(cap / b0) / Math.log(mult)) + 1;
+    }
+
+    let delta;
+    if (J === 1) {
+      delta = cap;
+    } else if (Math.abs(mult - 1) < 1e-6) {
+      delta = b0 * (J - 1) + cap;
+    } else {
+      delta = b0 * (Math.pow(mult, J - 1) - 1) / (mult - 1) + cap;
+    }
+
+    function pairBound(t) {
+      if (t <= 0) return 0;
+      if (t < delta) {
+        let sumW = 0, cycles = 0;
+        for (let j = 0; j < J; j++) {
+          const wj = Math.min(b0 * Math.pow(mult, j), cap);
+          cycles++;
+          sumW += wj;
+          if (sumW >= t) break;
+        }
+        return th * cycles;
+      }
+      return th * (J + Math.ceil((t - delta) / cap));
+    }
+
+    return { th, b0, mult, cap, J, delta, pairBound };
+  }
+
+  function computeTheory(tNow, nNow) {
+    const appGP = computeGPParams(cfg.m, cfg.T0, cfg.w, cfg.Tmax);
+    const denGP = computeGPParams(cfg.n, cfg.D0, cfg.z, cfg.Dmax);
+
+    let pApprove = 0;
+    let pDeny = 0;
+    let pIso = 0;
+    let pRbac0 = 0;
+
+    pairs.forEach(p => {
+      const pol = getEffectivePairPolicy(p);
+      if (pol === "rbac_block") {
+        pRbac0++;
+      } else if (pol === "always_deny") {
+        pDeny++;
+      } else if (pol === "always_approve") {
+        pApprove++;
+      } else {
+        // isolated_k, random_deny, six_phase: approval-side with possible Corollary 7.5 resets
+        pApprove++;
+        pIso++;
+      }
+    });
+
+    const pElig = pApprove + pDeny;
+    const pTotal = pairs.length || cfg.pairCount;
+    const isPureDeny = (pElig > 0 && pApprove === 0 && pDeny === pElig);
+    const isMixed = (pApprove > 0 && pDeny > 0);
+    const hasIsoCapable = (pIso > 0 || stats.isoDenials > 0);
+
+    // Primary GP display parameters (Proposition 7.1/Cor 7.2 unless pure denial)
+    const primaryGP = isPureDeny ? denGP : appGP;
+
+    // Formal label matching the active Section 6 Proposition/corollary
+    let labelShort = "";
+    let labelFull = "";
+    if (pElig === 0) {
+      labelShort = "RBAC Pre-Filter (0)";
+      labelFull = "RBAC Matrix=0 Pre-Filter (0 manual prompts)";
+    } else if (isMixed) {
+      labelShort = `Prop 7.1+7.4 (${pApprove}A/${pDeny}D)`;
+      labelFull = `Combined Bound: Cor 7.2 (${pApprove} app) + Prop 7.4 (${pDeny} den)` +
+                  (pRbac0 > 0 ? ` + ${pRbac0} RBAC=0` : "");
+    } else if (isPureDeny) {
+      labelShort = pElig > 1 ? `Prop 7.4 (p=${pElig})` : "Prop 7.4 Bound";
+      labelFull = pElig > 1 ? `Proposition 7.4 Bound (p_elig=${pElig}/${pTotal}, Denial)` : "Proposition 7.4 Bound (Denial)";
+    } else if (hasIsoCapable) {
+      labelShort = pElig > 1 ? `Cor 7.2+7.5 (k=${stats.isoDenials})` : `Cor 7.5 (k=${stats.isoDenials})`;
+      labelFull = (pElig > 1 ? `Corollary 7.2 + 7.5 Bound (p_elig=${pElig}/${pTotal}, k=${stats.isoDenials} resets)`
+                             : `Corollary 7.5 Bound (k=${stats.isoDenials} isolated denials)`);
+    } else {
+      labelShort = pElig > 1 ? `Cor 7.2 (p=${pElig})` : "Prop 7.1 Bound";
+      labelFull = pElig > 1
+        ? `Corollary 7.2 Bound (p_elig=${pElig}${pRbac0 > 0 ? `/${pTotal}` : ""})`
+        : "Proposition 7.1 Bound (Approval)";
+    }
+
+    /**
+     * Evaluates the formal upper bound at time t.
+     * Accounts for:
+     *  - Section 6 rule: RBAC Matrix=0 pairs are excluded (contribute 0).
+     *  - Proposition 7.1 / Corollary 7.2 for approval-oriented pairs.
+     *  - Proposition 7.4 for always-denied pairs.
+     *  - Corollary 7.5 penalty +k*(m*J + m) for isolated denials on approval pairs.
+     */
+    function boundAt(t, nAtT, kIsoAtT, nEligAtT) {
+      if (t <= 0 || pElig === 0) return 0;
+      const capByN = (nEligAtT !== undefined && nEligAtT !== null) ? nEligAtT : nAtT;
+      const baseSum = pApprove * appGP.pairBound(t) + pDeny * denGP.pairBound(t);
+      const kUse = (kIsoAtT !== undefined && kIsoAtT !== null) ? kIsoAtT : stats.isoDenials;
+      const isoPenalty = (hasIsoCapable && kUse > 0) ? kUse * (appGP.th * appGP.J + appGP.th) : 0;
+      return Math.min(capByN, baseSum + isoPenalty);
+    }
+
+    const lambda = tNow > 0 ? nNow / tNow : 0;
+    const eligN = Math.max(0, nNow - stats.rbacBlock);
+    const lambdaElig = tNow > 0 ? eligN / tNow : 0;
+    const lambdaPerPair = pElig > 0 ? lambdaElig / pElig : 0;
+    const rho = (pElig === 0)
+      ? 0
+      : ((lambdaPerPair > 0 && primaryGP.cap > 0) ? primaryGP.th / (lambdaPerPair * primaryGP.cap) : Infinity);
+    const sparseWarn = pElig > 0 && lambdaPerPair > 0 && lambdaPerPair <= (primaryGP.th / primaryGP.cap);
+
+    return {
+      isDeny: isPureDeny,
+      isMixed,
+      hasIsoCapable,
+      appGP,
+      denGP,
+      th: primaryGP.th,
+      b0: primaryGP.b0,
+      mult: primaryGP.mult,
+      cap: primaryGP.cap,
+      J: primaryGP.J,
+      delta: primaryGP.delta,
+      pCount: pTotal,
+      pElig,
+      pApprove,
+      pDeny,
+      pRbac0,
+      labelShort,
+      labelFull,
+      boundAt,
+      lambda,
+      lambdaPerPair,
+      rho,
+      sparseWarn
+    };
+  }
+
+  /* ==================== 6-PHASE SYNTHETIC HELPER (Sec 7.2) ==================== */
+  function getSixPhase(t) {
+    const f = t / cfg.T;
+    if (f < 0.25) return { idx: 0, label: "P1: Normal Approve" };
+    if (f < 0.45) return { idx: 1, label: "P2: Isolated Denials + TO" };
+    if (f < 0.60) return { idx: 2, label: "P3: High Burst" };
+    if (f < 0.72) return { idx: 3, label: "P4: Sparse (Remark 7.1)" };
+    if (f < 0.88) return { idx: 4, label: "P5: Unauthorized Burst" };
+    return { idx: 5, label: "P6: Recovery Approve" };
+  }
+
+  function sampleInterArrival(t) {
+    if (cfg.policy === "six_phase") {
+      const ph = getSixPhase(t).idx;
+      if (ph === 0) return expBounded(rng, 3.0, 1.0, 8.0);
+      if (ph === 1) return expBounded(rng, 3.0, 0.5, 9.0);
+      if (ph === 2) return expBounded(rng, 0.8, 0.3, 2.5);
+      if (ph === 3) return uniform(rng, 0.60 * cfg.Tmax, 1.15 * cfg.Tmax);
+      if (ph === 4) return expBounded(rng, 1.5, 0.5, 3.0);
+      return expBounded(rng, 3.0, 1.0, 8.0);
+    }
+    const g = Math.max(0.2, cfg.gap);
+    if (cfg.dist === "constant") return g;
+    if (cfg.dist === "bursty") {
+      burstCount++;
+      if (!burstToggle && burstCount > 12) { burstToggle = true; burstCount = 0; }
+      else if (burstToggle && burstCount > 3) { burstToggle = false; burstCount = 0; }
+      return burstToggle ? g * 4.5 : Math.max(0.3, g * 0.35);
+    }
+    return expBounded(rng, g, Math.max(0.2, g * 0.15), g * 4.5);
+  }
+
+  function planAutoAdminDecision(t, pair) {
+    const pol = getEffectivePairPolicy(pair);
+
+    if (pol === "six_phase") {
+      const ph = getSixPhase(t).idx;
+      if (ph === 0) return { dec: "YES", delay: uniform(rng, 1, 6) };
+      if (ph === 1) {
+        p2ManualSeen++;
+        if (!p2TimeoutDone && p2ManualSeen === 6) {
+          p2TimeoutDone = true;
+          return { dec: "TIMEOUT", delay: cfg.timeout + 1 };
+        }
+        if (p2DenialsDone < 2 && (p2ManualSeen === 3 || p2ManualSeen === 11)) {
+          p2DenialsDone++;
+          return { dec: "NO", delay: uniform(rng, 2, 10) };
+        }
+        return { dec: "YES", delay: uniform(rng, 2, 10) };
+      }
+      if (ph === 2) return { dec: "YES", delay: uniform(rng, 3, 12) };
+      if (ph === 3) return { dec: "YES", delay: uniform(rng, 2, 8) };
+      if (ph === 4) return { dec: "NO", delay: uniform(rng, 1, 5) };
+      return { dec: "YES", delay: uniform(rng, 1, 6) };
+    }
+
+    const delay = cfg.think;
+    if (pol === "always_approve") return { dec: "YES", delay };
+    if (pol === "always_deny") return { dec: "NO", delay };
+    if (pol === "random_deny") {
+      return { dec: (rng() * 100 < cfg.randPct) ? "NO" : "YES", delay };
+    }
+
+    // Per-pair isolated denial counter so K scales consistently regardless of pair count p
+    pair.isolatedPromptCounter++;
+    if (pair.isolatedPromptCounter % Math.max(2, cfg.everyK) === 0) return { dec: "NO", delay };
+    return { dec: "YES", delay };
+  }
+
+  /* ==================== SVG PARTICLE ANIMATION ==================== */
+  const PATH_MAP = {
+    AUTOAPP: { id: "p-autoapp", color: "#859900" },
+    AUTODENY: { id: "p-autodeny", color: "#dc322f" },
+    RBAC_DENY: { id: "p-rbac-deny", color: "#d33682" },
+    QUEUE: { id: "p-queue", color: "#6c71c4" },
+    YES: { id: "p-yes", color: "#2aa198" },
+    NO: { id: "p-no", color: "#cb4b16" },
+    TIMEOUT: { id: "p-no", color: "#b58900" }
+  };
+
+  function spawnParticle(kind) {
+    const now = performance.now();
+    if (particles.length >= MAX_PARTICLES) return;
+    if (now - lastParticleSpawnMs < 35 && particles.length > 10) return;
+    lastParticleSpawnMs = now;
+
+    const spec = PATH_MAP[kind];
+    if (!spec) return;
+    const pathEl = document.getElementById(spec.id);
+    if (!pathEl) return;
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("r", "4.5");
+    circle.setAttribute("fill", spec.color);
+    circle.setAttribute("stroke", "#fdf6e3");
+    circle.setAttribute("stroke-width", "1.5");
+    document.getElementById("particle-layer").appendChild(circle);
+
+    particles.push({
+      el: circle,
+      path: pathEl,
+      len: pathEl.getTotalLength(),
+      prog: 0,
+      durMs: Math.max(220, 520 - Math.min(260, cfg.speed * 0.3))
+    });
+  }
+
+  function updateParticles(dtMs) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.prog += dtMs / p.durMs;
+      if (p.prog >= 1) {
+        p.el.remove();
+        particles.splice(i, 1);
+      } else {
+        const pt = p.path.getPointAtLength(p.prog * p.len);
+        p.el.setAttribute("cx", pt.x);
+        p.el.setAttribute("cy", pt.y);
+      }
+    }
+  }
+
+  function flashStateEdge(edgeId, color) {
+    edgeFlash = { id: edgeId, untilMs: performance.now() + 700, color };
+  }
+
+  /* ==================== FORMATTING & LOGGING ==================== */
+  function fmPropS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return [h, m, r].map(v => String(v).padStart(2, "0")).join(":");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function addLog(t, pair, tag, tagCls, msg, isManual, coalescedProcs) {
+    const ts = fmPropS(t);
+    const coal = coalescedProcs || 0;
+    logEntries.unshift({
+      ts,
+      pairLbl: `F${pair.fid}·U${pair.uid}`,
+      tag, tagCls, msg,
+      meta: `a:${pair.a}/${cfg.m} d:${pair.d}/${cfg.n} W:${Math.round(pair.W)}s`,
+      isManual
+    });
+    if (logEntries.length > 100) logEntries.pop();
+
+    fullSyscallHistory.push({
+      seq: fullSyscallHistory.length + 1,
+      t: Number(t.toFixed(3)),
+      ts,
+      fid: pair.fid,
+      uid: pair.uid,
+      role: ROLES[pair.roleIdx].code,
+      domain: DOMAINS[pair.domainIdx].code,
+      tag,
+      isManual,
+      state: pair.state,
+      a: pair.a,
+      d: pair.d,
+      W: Math.round(pair.W),
+      V: Math.round(pair.V),
+      msg,
+      coalescedProcs: coal
+    });
+  }
+
+  function recordCumPoint(t) {
+    const eligNow = Math.max(0, stats.total - stats.rbacBlock);
+    const last = cumSeries[cumSeries.length - 1];
+    if (last && Math.abs(last.t - t) < 1e-6) {
+      last.base = stats.total;
+      last.man = stats.manual;
+      last.iso = stats.isoDenials;
+      last.elig = eligNow;
+    } else {
+      cumSeries.push({ t, base: stats.total, man: stats.manual, iso: stats.isoDenials, elig: eligNow });
+    }
+    // Keep up to 2400 evenly-spaced points across the full time range
+    if (cumSeries.length > 2400) {
+      const targetLen = 1500;
+      const step = (cumSeries.length - 1) / (targetLen - 1);
+      const thinned = [];
+      for (let i = 0; i < targetLen; i++) {
+        thinned.push(cumSeries[Math.round(i * step)]);
+      }
+      cumSeries = thinned;
+    }
+  }
+
+  function transitionPairState(pair, newState, t) {
+    if (pair.state !== newState) {
+      const prev = pair.state;
+      const cur = pair.stateIntervals[pair.stateIntervals.length - 1];
+      if (cur) cur.end = t;
+      pair.stateIntervals.push({ start: t, end: t, state: newState });
+      pair.state = newState;
+
+      if (pair.idx === selectedPairIdx) {
+        if (prev === "NEUTRAL" && newState === "AUTOAPP") flashStateEdge("edge-n-a", "#859900");
+        else if (prev === "AUTOAPP" && newState === "NEUTRAL") flashStateEdge("edge-a-n", "#6c71c4");
+        else if (prev === "NEUTRAL" && newState === "AUTODENY") flashStateEdge("edge-n-d", "#dc322f");
+        else if (prev === "AUTODENY" && newState === "NEUTRAL") flashStateEdge("edge-d-n", "#6c71c4");
+      }
+    }
+  }
+
+  /* ==================== DISCRETE EVENT HANDLERS ==================== */
+  function handleWindowExpiry(pair, t) {
+    transitionPairState(pair, "NEUTRAL", t);
+    pair.a = 0;
+    pair.d = 0;
+    pair.windowStart = 0;
+    pair.windowEnd = 0;
+    pair.windowSeries.push({ t, W: pair.W, V: pair.V });
+    addLog(t, pair, "EXPIRED", "tag-exp", "Window expired → returned to NEUTRAL", false, 0);
+  }
+
+  function resolvePairQueue(pair, decision, t, pid, isInteractiveClick) {
+    if (!pair || pair.sleepingProcs.length === 0) return;
+
+    let resolvedCount = 0;
+    let resolvedLabel = "";
+
+    if (pid === null) {
+      resolvedCount = pair.sleepingProcs.length;
+      resolvedLabel = resolvedCount > 1 ? `${resolvedCount} procs` : `PID ${pair.sleepingProcs[0].pid}`;
+      pair.sleepingProcs = [];
+    } else {
+      const i = pair.sleepingProcs.findIndex(p => p.pid === pid);
+      if (i === -1) return;
+      pair.sleepingProcs.splice(i, 1);
+      resolvedCount = 1;
+      resolvedLabel = `PID ${pid}`;
+    }
+
+    const coalescedExtra = (pid === null) ? Math.max(0, resolvedCount - 1) : 0;
+
+    if (decision === "TIMEOUT") {
+      stats.timeout += resolvedCount;
+      pair.metrics.timeout += resolvedCount;
+      pair.eventTicks.push({ t, kind: "TO" });
+      spawnParticle("TIMEOUT");
+      addLog(t, pair, "TIMEOUT", "tag-to", `Timed out (${resolvedLabel}); state unchanged`, false, 0);
+    } else if (decision === "YES") {
+      stats.manual++;
+      stats.yes++;
+      pair.metrics.yes++;
+      if (coalescedExtra > 0) {
+        stats.coalesced += coalescedExtra;
+        stats.coalescedYes += coalescedExtra;
+        pair.metrics.coalesced += coalescedExtra;
+      }
+      pair.eventTicks.push({ t, kind: "YES" });
+      spawnParticle("YES");
+      pair.a++;
+      pair.d = 0;
+      pair.V = cfg.D0;
+      if (pair.a >= cfg.m) {
+        const granted = pair.W;
+        pair.windowStart = t;
+        pair.windowEnd = t + granted;
+        pair.W = Math.min(cfg.w * pair.W, cfg.Tmax);
+        pair.a = 0;
+        transitionPairState(pair, "AUTOAPP", t);
+        if (pair.sleepingProcs.length > 0) {
+          const extra = pair.sleepingProcs.length;
+          stats.autoApp += extra;
+          pair.metrics.autoApp += extra;
+          pair.sleepingProcs = [];
+          addLog(t, pair, "MANUAL YES", "tag-yes", `yes ${pair.fid} ${pair.uid} (${resolvedLabel}) → AUTOAPP ${Math.round(granted)}s (+${extra} queued auto-allowed)`, true, coalescedExtra);
+        } else {
+          addLog(t, pair, "MANUAL YES", "tag-yes", `yes ${pair.fid} ${pair.uid} (${resolvedLabel}) → AUTOAPP for ${Math.round(granted)}s`, true, coalescedExtra);
+        }
+      } else {
+        addLog(t, pair, "MANUAL YES", "tag-yes", `yes ${pair.fid} ${pair.uid} (${resolvedLabel}); streak a=${pair.a}/${cfg.m}`, true, coalescedExtra);
+      }
+      pair.windowSeries.push({ t, W: pair.W, V: pair.V });
+    } else {
+      stats.manual++;
+      stats.no++;
+      pair.metrics.no++;
+      if (coalescedExtra > 0) {
+        stats.coalesced += coalescedExtra;
+        stats.coalescedNo += coalescedExtra;
+        pair.metrics.coalesced += coalescedExtra;
+      }
+      // Track Corollary 7.5 approval-reset denials on non-always_deny pairs
+      const effPol = getEffectivePairPolicy(pair);
+      if (effPol !== "always_deny") {
+        stats.isoDenials++;
+      }
+      pair.eventTicks.push({ t, kind: "NO" });
+      spawnParticle("NO");
+      pair.d++;
+      pair.a = 0;
+      pair.W = cfg.T0;
+      if (pair.d >= cfg.n) {
+        const granted = pair.V;
+        pair.windowStart = t;
+        pair.windowEnd = t + granted;
+        pair.V = Math.min(cfg.z * pair.V, cfg.Dmax);
+        pair.d = 0;
+        transitionPairState(pair, "AUTODENY", t);
+        if (pair.sleepingProcs.length > 0) {
+          const extra = pair.sleepingProcs.length;
+          stats.autoDen += extra;
+          pair.metrics.autoDen += extra;
+          pair.sleepingProcs = [];
+          addLog(t, pair, "MANUAL NO", "tag-no", `no ${pair.fid} ${pair.uid} (${resolvedLabel}) → AUTODENY ${Math.round(granted)}s (+${extra} queued auto-denied)`, true, coalescedExtra);
+        } else {
+          addLog(t, pair, "MANUAL NO", "tag-no", `no ${pair.fid} ${pair.uid} (${resolvedLabel}) → AUTODENY for ${Math.round(granted)}s`, true, coalescedExtra);
+        }
+      } else {
+        addLog(t, pair, "MANUAL NO", "tag-no", `no ${pair.fid} ${pair.uid} (${resolvedLabel}); W reset to ${cfg.T0}s`, true, coalescedExtra);
+      }
+      pair.windowSeries.push({ t, W: pair.W, V: pair.V });
+    }
+
+    recordCumPoint(t);
+    if (isInteractiveClick) renderAll();
+  }
+
+  function handleArrival(t, silentMode, forcedPairIdx, keepNextArrival) {
+    stats.total++;
+    if (!silentMode) recentArrivalRealTs.push(performance.now());
+
+    const pairIdx = (forcedPairIdx !== undefined && forcedPairIdx !== null)
+      ? forcedPairIdx
+      : (pairs.length === 1 ? 0 : Math.floor(rng() * pairs.length));
+    const pair = pairs[pairIdx];
+    pair.metrics.total++;
+    const pid = nextPid++;
+
+    if (pair.state !== "NEUTRAL" && t >= pair.windowEnd) {
+      handleWindowExpiry(pair, pair.windowEnd);
+    }
+
+    if (pair.state === "AUTOAPP") {
+      stats.autoApp++;
+      pair.metrics.autoApp++;
+      if (!silentMode) spawnParticle("AUTOAPP");
+      addLog(t, pair, "AUTO-APP", "tag-autoapp", `PID ${pid} allowed immediately (active window)`, false, 0);
+    } else if (pair.state === "AUTODENY") {
+      stats.autoDen++;
+      pair.metrics.autoDen++;
+      if (!silentMode) spawnParticle("AUTODENY");
+      addLog(t, pair, "AUTO-DEN", "tag-autodeny", `PID ${pid} refused immediately (EPERM)`, false, 0);
+    } else {
+      const allowed = RBAC_MATRIX[pair.roleIdx][pair.domainIdx] === 1;
+      if (!allowed) {
+        stats.rbacBlock++;
+        pair.metrics.rbacBlock++;
+        if (!silentMode) spawnParticle("RBAC_DENY");
+        addLog(t, pair, "RBAC 0", "tag-rbac", `PID ${pid} blocked by Matrix[${ROLES[pair.roleIdx].code},${DOMAINS[pair.domainIdx].code}]=0`, false, 0);
+      } else {
+        const wasEmpty = pair.sleepingProcs.length === 0;
+        let plannedDecision = "YES";
+        let adminDecideAt = Infinity;
+
+        if (cfg.adminMode === "auto") {
+          if (wasEmpty || cfg.queueMode === "pid") {
+            const plan = planAutoAdminDecision(t, pair);
+            plannedDecision = plan.dec;
+            adminDecideAt = (plan.dec === "TIMEOUT") ? Infinity : (t + plan.delay);
+          } else {
+            plannedDecision = pair.sleepingProcs[0].plannedDecision;
+            adminDecideAt = pair.sleepingProcs[0].adminDecideAt;
+          }
+        } else if (wasEmpty && !silentMode && cfg.autoPausePrompt && playing) {
+          setPlaying(false);
+        }
+
+        pair.sleepingProcs.push({
+          pid,
+          arrivalTime: t,
+          timeoutAt: t + cfg.timeout,
+          adminDecideAt,
+          plannedDecision
+        });
+
+        if (!silentMode) spawnParticle("QUEUE");
+        if (!wasEmpty) {
+          addLog(t, pair, "QUEUED", "tag-exp", `PID ${pid} sleeping on wait queue (${pair.sleepingProcs.length} waiting)`, false, 0);
+        }
+      }
+    }
+
+    recordCumPoint(t);
+    if (!keepNextArrival) {
+      nextArrivalAt = t + sampleInterArrival(t);
+    }
+  }
+
+  function injectManualRequests(count) {
+    for (let i = 0; i < count; i++) {
+      handleArrival(simTime, false, selectedPairIdx, true);
+    }
+    renderAll();
+  }
+
+  /* ==================== ADVANCE SIMULATION ==================== */
+  function getNextEvent() {
+    let tNext = nextArrivalAt;
+    let kind = "ARRIVAL";
+    let targetPair = null;
+    let targetProc = null;
+
+    for (let i = 0; i < pairs.length; i++) {
+      const pair = pairs[i];
+      if (pair.state !== "NEUTRAL" && pair.windowEnd < tNext) {
+        tNext = pair.windowEnd;
+        kind = "EXPIRY";
+        targetPair = pair;
+      }
+      for (let j = 0; j < pair.sleepingProcs.length; j++) {
+        const proc = pair.sleepingProcs[j];
+        if (proc.adminDecideAt < tNext) {
+          tNext = proc.adminDecideAt;
+          kind = "ADMIN";
+          targetPair = pair;
+          targetProc = proc;
+        }
+        if (proc.timeoutAt < tNext) {
+          tNext = proc.timeoutAt;
+          kind = "TIMEOUT";
+          targetPair = pair;
+          targetProc = proc;
+        }
+      }
+    }
+    return { tNext, kind, targetPair, targetProc };
+  }
+
+  function executeEvent(ev, silentMode) {
+    simTime = ev.tNext;
+    if (ev.kind === "EXPIRY") {
+      handleWindowExpiry(ev.targetPair, simTime);
+    } else if (ev.kind === "ADMIN") {
+      const pidArg = cfg.queueMode === "pid" ? ev.targetProc.pid : null;
+      resolvePairQueue(ev.targetPair, ev.targetProc.plannedDecision, simTime, pidArg, false);
+    } else if (ev.kind === "TIMEOUT") {
+      const pidArg = cfg.queueMode === "pid" ? ev.targetProc.pid : null;
+      resolvePairQueue(ev.targetPair, "TIMEOUT", simTime, pidArg, false);
+    } else {
+      handleArrival(simTime, silentMode);
+    }
+  }
+
+  function advanceTo(targetTime, silentMode) {
+    const cappedTarget = Math.min(cfg.T, targetTime);
+    let safety = 0;
+    while (safety < 500000) {
+      safety++;
+      const ev = getNextEvent();
+      if (ev.tNext > cappedTarget) break;
+      executeEvent(ev, silentMode);
+      if (!silentMode && !playing) break;
+    }
+
+    if (playing || silentMode) {
+      simTime = Math.max(simTime, cappedTarget);
+    }
+
+    pairs.forEach(p => {
+      const curIv = p.stateIntervals[p.stateIntervals.length - 1];
+      if (curIv) curIv.end = simTime;
+    });
+
+    if (simTime >= cfg.T) {
+      setPlaying(false);
+    }
+  }
+
+  function stepOneEvent() {
+    if (simTime >= cfg.T) return;
+    setPlaying(false);
+    const ev = getNextEvent();
+    if (ev.tNext > cfg.T) {
+      simTime = cfg.T;
+      pairs.forEach(p => {
+        const curIv = p.stateIntervals[p.stateIntervals.length - 1];
+        if (curIv) curIv.end = simTime;
+      });
+      renderAll();
+      return;
+    }
+    executeEvent(ev, false);
+    pairs.forEach(p => {
+      const curIv = p.stateIntervals[p.stateIntervals.length - 1];
+      if (curIv) curIv.end = simTime;
+    });
+    renderAll();
+  }
+
+  function jumpToEnd() {
+    setPlaying(false);
+    const prevMode = cfg.adminMode;
+    cfg.adminMode = "auto";
+    pairs.forEach(pair => {
+      pair.sleepingProcs.forEach(proc => {
+        if (proc.adminDecideAt === Infinity) {
+          const plan = planAutoAdminDecision(simTime, pair);
+          proc.plannedDecision = plan.dec;
+          proc.adminDecideAt = (plan.dec === "TIMEOUT") ? Infinity : (simTime + plan.delay);
+        }
+      });
+    });
+    advanceTo(cfg.T, true);
+    cfg.adminMode = prevMode;
+    renderAll();
+  }
+
+  function resetSimulation() {
+    setPlaying(false);
+    rng = createRNG(133742);
+    simTime = 0;
+    nextPid = 4100;
+
+    pairs = [];
+    for (let i = 0; i < cfg.pairCount; i++) {
+      pairs.push(makePair(i));
+    }
+    if (selectedPairIdx >= pairs.length) selectedPairIdx = 0;
+
+    burstToggle = false; burstCount = 0;
+    p2ManualSeen = 0; p2DenialsDone = 0; p2TimeoutDone = false;
+
+    stats = {
+      total: 0, manual: 0, yes: 0, no: 0, timeout: 0,
+      coalesced: 0, coalescedYes: 0, coalescedNo: 0,
+      isoDenials: 0,
+      autoApp: 0, autoDen: 0, rbacBlock: 0
+    };
+    cumSeries = [{ t: 0, base: 0, man: 0, iso: 0, elig: 0 }];
+    logEntries = [];
+    fullSyscallHistory = [];
+    recentArrivalRealTs = [];
+    edgeFlash = { id: null, untilMs: 0, color: null };
+    lastQueueKey = "";
+    lastLogSignature = "";
+    lastPillsKey = "";
+
+    particles.forEach(p => p.el.remove());
+    particles = [];
+
+    nextArrivalAt = sampleInterArrival(0);
+    renderAll();
+  }
+
+  /* ==================== PLAYBACK LOOP ==================== */
+  function setPlaying(val) {
+    playing = val;
+    const btn = document.getElementById("btn-play");
+    btn.innerHTML = playing ? "&#10074;&#10074; Pause" : "&#9654; Play";
+    btn.classList.toggle("playing", playing);
+    if (playing) {
+      if (simTime >= cfg.T) resetSimulation();
+      lastFrameTs = performance.now();
+    }
+  }
+
+  function rafLoop(now) {
+    const dtMs = lastFrameTs ? Math.min(60, now - lastFrameTs) : 16;
+    lastFrameTs = now;
+
+    if (playing) {
+      const dtSim = (dtMs / 1000) * cfg.speed;
+      advanceTo(simTime + dtSim, false);
+      renderAll();
+    } else if (edgeFlash.id && now > edgeFlash.untilMs) {
+      edgeFlash.id = null;
+      if (pairs[selectedPairIdx]) renderMiniStateDiagram(pairs[selectedPairIdx]);
+    }
+
+    if (particles.length > 0) {
+      updateParticles(dtMs);
+    }
+
+    const cutoff = now - 1000;
+    while (recentArrivalRealTs.length && recentArrivalRealTs[0] < cutoff) {
+      recentArrivalRealTs.shift();
+    }
+    document.getElementById("throughput-badge").textContent =
+      `${recentArrivalRealTs.length.toFixed(1)} req/real-s`;
+
+    requestAnimationFrame(rafLoop);
+  }
+
+  /* ==================== RENDER MINI SVG STATE DIAGRAM ==================== */
+  function renderMiniStateDiagram(pair) {
+    const now = performance.now();
+    const states = ["NEUTRAL", "AUTOAPP", "AUTODENY"];
+    states.forEach(st => {
+      const g = document.getElementById("sm-node-" + st);
+      if (!g) return;
+      const isActive = pair.state === st;
+      const halo = g.querySelector(".sm-halo");
+      const body = g.querySelector(".sm-body");
+      halo.style.opacity = isActive ? "0.7" : "0";
+      body.setAttribute("stroke-width", isActive ? "2.6" : "1.4");
+      g.style.opacity = isActive ? "1" : "0.52";
+    });
+
+    ["edge-n-a", "edge-a-n", "edge-n-d", "edge-d-n"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (edgeFlash.id === id && now < edgeFlash.untilMs) {
+        el.setAttribute("stroke", edgeFlash.color);
+        el.setAttribute("stroke-width", "3.2");
+      } else {
+        el.setAttribute("stroke", "#93a1a1");
+        el.setAttribute("stroke-width", id.endsWith("-n") ? "1.6" : "1.8");
+      }
+    });
+
+    document.getElementById("sm-inspect-lbl").textContent =
+      `Inspecting: FID ${pair.fid} · UID ${pair.uid} (${ROLES[pair.roleIdx].code}→${DOMAINS[pair.domainIdx].code})`;
+    document.getElementById("lbl-nextW").textContent = `${Math.round(pair.W)}s`;
+    document.getElementById("lbl-nextV").textContent = `${Math.round(pair.V)}s`;
+  }
+
+  /* ==================== RENDER /proc/file_open_approval QUEUE ==================== */
+  function renderProcQueue() {
+    let totalSleeping = 0;
+    pairs.forEach(p => { totalSleeping += p.sleepingProcs.length; });
+
+    const procBox = document.getElementById("proc-box");
+    const procBadge = document.getElementById("proc-status-badge");
+    const procList = document.getElementById("proc-list");
+    const procSummary = document.getElementById("proc-summary");
+    const btnAppAll = document.getElementById("btn-approve-all");
+    const btnDenAll = document.getElementById("btn-deny-all");
+    const modeHint = document.getElementById("proc-mode-hint");
+
+    modeHint.textContent = cfg.queueMode === "dedup" ? "Sec 5.4 dedup" : "1 click = 1 PID";
+
+    procBox.classList.toggle("sleeping", totalSleeping > 0);
+    if (totalSleeping > 0) {
+      procBadge.textContent = `SLEEPING (${totalSleeping})`;
+      procBadge.className = "badge badge-orange proc-status-pill";
+    } else {
+      procBadge.textContent = "IDLE (0)";
+      procBadge.className = "badge badge-violet proc-status-pill";
+    }
+
+    btnAppAll.disabled = totalSleeping === 0;
+    btnDenAll.disabled = totalSleeping === 0;
+
+    if (totalSleeping === 0) {
+      if (lastQueueKey !== "EMPTY") {
+        procList.innerHTML = `<div class="proc-empty">No processes sleeping in wait queue.</div>`;
+        lastQueueKey = "EMPTY";
+      }
+      procSummary.textContent = "0 pending";
+      return;
+    }
+
+    if (cfg.queueMode === "dedup") {
+      const activePairs = pairs.filter(p => p.sleepingProcs.length > 0);
+      const key = "DEDUP|" + selectedPairIdx + "|" + activePairs.map(p => `${p.idx}:${p.sleepingProcs.length}`).join(",");
+      procSummary.textContent = `${activePairs.length} (u,f) · ${totalSleeping} procs`;
+
+      if (key !== lastQueueKey) {
+        lastQueueKey = key;
+        let rowsHtml = "";
+        activePairs.forEach(pair => {
+          const first = pair.sleepingProcs[0];
+          const cnt = pair.sleepingProcs.length;
+          const waited = Math.max(0, simTime - first.arrivalTime);
+          const toLeft = Math.max(0, first.timeoutAt - simTime);
+          const selCls = pair.idx === selectedPairIdx ? "inspected" : "";
+          const cntBadge = cnt > 1 ? `<span class="badge badge-orange">&times;${cnt} procs</span>` : "";
+
+          rowsHtml += `
+            <div class="proc-row ${selCls}" data-pair="${pair.idx}" data-row-key="p-${pair.idx}">
+              <div class="proc-row-info">
+                <div class="proc-row-top">
+                  <span>FID ${pair.fid} (${DOMAINS[pair.domainIdx].code})</span>
+                  <span>&middot; U${pair.uid} (${ROLES[pair.roleIdx].code})</span>
+                  ${cntBadge}
+                </div>
+                <div class="proc-row-sub">inode ${pair.inode} &middot; Wait ${waited.toFixed(0)}s &middot; TO ${Math.ceil(toLeft)}s</div>
+              </div>
+              <div class="proc-row-btns">
+                <button class="btn btn-xs btn-green" data-act="YES" data-pair="${pair.idx}">&#10003; YES</button>
+                <button class="btn btn-xs btn-red" data-act="NO" data-pair="${pair.idx}">&#10007; NO</button>
+                <button class="btn btn-xs btn-yellow" data-act="TIMEOUT" data-pair="${pair.idx}">&#9201; TO</button>
+              </div>
+            </div>`;
+        });
+        procList.innerHTML = rowsHtml;
+      } else {
+        activePairs.forEach(pair => {
+          const subEl = procList.querySelector(`[data-row-key="p-${pair.idx}"] .proc-row-sub`);
+          if (!subEl) return;
+          const first = pair.sleepingProcs[0];
+          const waited = Math.max(0, simTime - first.arrivalTime);
+          const toLeft = Math.max(0, first.timeoutAt - simTime);
+          subEl.textContent = `inode ${pair.inode} · Wait ${waited.toFixed(0)}s · TO ${Math.ceil(toLeft)}s`;
+        });
+      }
+    } else {
+      const allProcs = [];
+      pairs.forEach(pair => {
+        pair.sleepingProcs.forEach(proc => allProcs.push({ pair, proc }));
+      });
+      allProcs.sort((x, y) => x.proc.arrivalTime - y.proc.arrivalTime);
+      const visible = allProcs.slice(0, 60);
+      const key = "PID|" + selectedPairIdx + "|" + visible.map(x => x.proc.pid).join(",");
+      procSummary.textContent = `Showing ${visible.length} of ${totalSleeping} PIDs`;
+
+      if (key !== lastQueueKey) {
+        lastQueueKey = key;
+        let rowsHtml = "";
+        visible.forEach(({ pair, proc }) => {
+          const waited = Math.max(0, simTime - proc.arrivalTime);
+          const toLeft = Math.max(0, proc.timeoutAt - simTime);
+          const selCls = pair.idx === selectedPairIdx ? "inspected" : "";
+
+          rowsHtml += `
+            <div class="proc-row ${selCls}" data-pair="${pair.idx}" data-row-key="pid-${proc.pid}">
+              <div class="proc-row-info">
+                <div class="proc-row-top">
+                  <span style="color:var(--blue);">PID ${proc.pid}</span>
+                  <span>FID ${pair.fid} (${DOMAINS[pair.domainIdx].code})</span>
+                  <span>U${pair.uid}</span>
+                </div>
+                <div class="proc-row-sub">Wait ${waited.toFixed(0)}s &middot; TO ${Math.ceil(toLeft)}s</div>
+              </div>
+              <div class="proc-row-btns">
+                <button class="btn btn-xs btn-green" data-act="YES" data-pair="${pair.idx}" data-pid="${proc.pid}">&#10003; YES</button>
+                <button class="btn btn-xs btn-red" data-act="NO" data-pair="${pair.idx}" data-pid="${proc.pid}">&#10007; NO</button>
+                <button class="btn btn-xs btn-yellow" data-act="TIMEOUT" data-pair="${pair.idx}" data-pid="${proc.pid}">&#9201; TO</button>
+              </div>
+            </div>`;
+        });
+        procList.innerHTML = rowsHtml;
+      } else {
+        visible.forEach(({ proc }) => {
+          const subEl = procList.querySelector(`[data-row-key="pid-${proc.pid}"] .proc-row-sub`);
+          if (!subEl) return;
+          const waited = Math.max(0, simTime - proc.arrivalTime);
+          const toLeft = Math.max(0, proc.timeoutAt - simTime);
+          subEl.textContent = `Wait ${waited.toFixed(0)}s · TO ${Math.ceil(toLeft)}s`;
+        });
+      }
+    }
+  }
+
+  /* ==================== CANVAS DRAWING ==================== */
+  function prepCanvas(canvas, cssH) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(260, Math.floor(canvas.parentElement.getBoundingClientRect().width));
+    canvas.width = w * dpr;
+    canvas.height = cssH * dpr;
+    canvas.style.height = cssH + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h: cssH };
+  }
+
+  function fmtAxisTime(sec) {
+    if (sec < 120) return Math.round(sec) + "s";
+    if (sec < 3600) return (sec / 60).toFixed(0) + "m";
+    return (sec / 3600).toFixed(1) + "h";
+  }
+
+  function drawCumulativeChart(theory) {
+    const canvas = document.getElementById("chart-cum");
+    const { ctx, w, h } = prepCanvas(canvas, 245);
+    const pad = { top: 16, right: 18, bottom: 30, left: 52 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const maxY = Math.max(12, stats.total * 1.12);
+    const xOf = t => pad.left + (t / cfg.T) * pw;
+    const yOf = v => pad.top + ph - (v / maxY) * ph;
+
+    ctx.strokeStyle = "#e5dec9";
+    ctx.lineWidth = 1;
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.fillStyle = "#586e75";
+    ctx.textAlign = "right";
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxY / 4) * i;
+      const y = yOf(val);
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pw, y); ctx.stroke();
+      ctx.fillText(Math.round(val).toLocaleString(), pad.left - 7, y + 4);
+    }
+
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 6; i++) {
+      const tv = (cfg.T / 6) * i;
+      const x = xOf(tv);
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); ctx.stroke();
+      ctx.fillText(fmtAxisTime(tv), x, h - 10);
+    }
+
+    const pts = cumSeries.slice();
+    pts.push({
+      t: simTime,
+      base: stats.total,
+      man: stats.manual,
+      iso: stats.isoDenials,
+      elig: Math.max(0, stats.total - stats.rbacBlock)
+    });
+
+    // Base Model
+    ctx.save();
+    ctx.strokeStyle = "#dc322f";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.t), y = yOf(p.base);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    // Theoretical Bound (Proposition 7.1 / Corollary 7.2 / Proposition 7.4 / Corollary 7.5)
+    ctx.save();
+    ctx.strokeStyle = "#b58900";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.t), y = yOf(theory.boundAt(p.t, p.base, p.iso, p.elig));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    // Proposed Model
+    ctx.save();
+    ctx.strokeStyle = "#268bd2";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p.t), y = yOf(p.man);
+      if (i === 0) ctx.moveTo(x, y);
+      else { ctx.lineTo(x, yOf(pts[i - 1].man)); ctx.lineTo(x, y); }
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    // Playhead
+    const px = xOf(simTime);
+    ctx.strokeStyle = "#2aa198";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+
+    ctx.strokeStyle = "#93a1a1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + ph);
+    ctx.lineTo(pad.left + pw, pad.top + ph);
+    ctx.stroke();
+
+    canvas._meta = { pad, pw, pts, theory };
+  }
+
+  function drawTimelineChart(pair) {
+    const canvas = document.getElementById("chart-time");
+    const { ctx, w, h } = prepCanvas(canvas, 190);
+    const pad = { top: 12, right: 18, bottom: 26, left: 52 };
+    const pw = w - pad.left - pad.right;
+    const stripH = 38;
+    const subTop = pad.top + stripH + 18;
+    const subH = h - subTop - pad.bottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    const xOf = t => pad.left + (t / cfg.T) * pw;
+
+    ctx.fillStyle = "#586e75";
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("STATE", pad.left - 7, pad.top + stripH / 2 + 4);
+    ctx.fillText("W/V(s)", pad.left - 7, subTop + subH / 2 + 4);
+
+    pair.stateIntervals.forEach(iv => {
+      const x1 = xOf(iv.start);
+      const x2 = xOf(iv.end);
+      ctx.fillStyle = iv.state === "AUTOAPP" ? "#eef4d6" : iv.state === "AUTODENY" ? "#fbe3e3" : "#eee8d5";
+      ctx.fillRect(x1, pad.top, Math.max(1, x2 - x1), stripH);
+    });
+
+    pair.eventTicks.forEach(tk => {
+      const x = xOf(tk.t);
+      ctx.strokeStyle = tk.kind === "YES" ? "#2aa198" : tk.kind === "NO" ? "#cb4b16" : "#839496";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top + 3);
+      ctx.lineTo(x, pad.top + stripH - 3);
+      ctx.stroke();
+    });
+
+    ctx.strokeStyle = "#c8bfa6";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.left, pad.top, pw, stripH);
+
+    const maxW = Math.max(cfg.Tmax, cfg.Dmax, 60);
+    const yOf = v => subTop + subH - (v / maxW) * subH;
+
+    ctx.strokeStyle = "#e5dec9";
+    ctx.beginPath();
+    ctx.moveTo(pad.left, subTop); ctx.lineTo(pad.left + pw, subTop);
+    ctx.moveTo(pad.left, subTop + subH); ctx.lineTo(pad.left + pw, subTop + subH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#586e75";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(Math.round(maxW) + "s", pad.left - 7, subTop + 8);
+    ctx.fillText("0s", pad.left - 7, subTop + subH);
+
+    const wPts = pair.windowSeries.slice();
+    wPts.push({ t: simTime, W: pair.W, V: pair.V });
+
+    ctx.strokeStyle = "#859900";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    wPts.forEach((p, i) => {
+      const x = xOf(p.t), y = yOf(p.W);
+      if (i === 0) ctx.moveTo(x, y);
+      else { ctx.lineTo(x, yOf(wPts[i - 1].W)); ctx.lineTo(x, y); }
+    });
+    ctx.stroke();
+
+    ctx.save();
+    ctx.strokeStyle = "#dc322f";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    wPts.forEach((p, i) => {
+      const x = xOf(p.t), y = yOf(p.V);
+      if (i === 0) ctx.moveTo(x, y);
+      else { ctx.lineTo(x, yOf(wPts[i - 1].V)); ctx.lineTo(x, y); }
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    const px = xOf(simTime);
+    ctx.strokeStyle = "#2aa198";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, subTop + subH); ctx.stroke();
+
+    ctx.fillStyle = "#586e75";
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 6; i++) {
+      const tv = (cfg.T / 6) * i;
+      ctx.fillText(fmtAxisTime(tv), xOf(tv), h - 8);
+    }
+
+    canvas._meta = { pad, pw, wPts, intervals: pair.stateIntervals };
+  }
+
+  /* ==================== RENDER ALL UI ==================== */
+  function renderAll() {
+    const pair = pairs[selectedPairIdx] || pairs[0];
+    if (!pair) return;
+
+    // Clock & Progress
+    document.getElementById("clock-display").textContent = `${fmPropS(simTime)} / ${fmPropS(cfg.T)}`;
+    document.getElementById("clock-progress").style.width = `${Math.min(100, (simTime / cfg.T) * 100)}%`;
+
+    // Download ZIP button state
+    const dlBtn = document.getElementById("btn-download-zip");
+    if (dlBtn) {
+      const hasData = stats.total > 0 || simTime > 0;
+      dlBtn.disabled = !hasData;
+      dlBtn.classList.toggle("done-pulse", simTime >= cfg.T && hasData);
+    }
+
+    // 6-Phase / Mixed Security Badge
+    const phaseBadge = document.getElementById("phase-badge");
+    if (cfg.policy === "six_phase") {
+      phaseBadge.style.display = "inline-flex";
+      phaseBadge.textContent = getSixPhase(simTime).label;
+    } else if (cfg.policy === "sec73_mixed") {
+      phaseBadge.style.display = "inline-flex";
+      phaseBadge.textContent = "Sec 7.3 Mixed Security";
+    } else {
+      phaseBadge.style.display = "none";
+    }
+
+    // Pipeline SVG Counters (exact conservation: allow + deny + autoden + sleeping === total)
+    let totalSleeping = 0;
+    pairs.forEach(p => { totalSleeping += p.sleepingProcs.length; });
+    document.getElementById("svg-queue-sub").textContent = totalSleeping > 0 ? `Sleeping (${totalSleeping})` : "Idle";
+    document.getElementById("svg-out-allow").textContent = (stats.autoApp + stats.yes + stats.coalescedYes).toLocaleString();
+    document.getElementById("svg-out-deny").textContent = (stats.no + stats.coalescedNo + stats.timeout + stats.rbacBlock).toLocaleString();
+    document.getElementById("svg-out-autoden").textContent = stats.autoDen.toLocaleString();
+
+    // Kernel Path Breakdown Bar (100% request-conserving)
+    const manualDone = stats.yes + stats.no + stats.timeout;
+    const resolved = stats.autoApp + manualDone + stats.coalesced + stats.autoDen + stats.rbacBlock;
+    document.getElementById("dist-total-lbl").textContent = `${resolved.toLocaleString()} resolved`;
+    const pAutoApp = resolved > 0 ? (stats.autoApp / resolved) * 100 : 0;
+    const pManual = resolved > 0 ? (manualDone / resolved) * 100 : 0;
+    const pCoal = resolved > 0 ? (stats.coalesced / resolved) * 100 : 0;
+    const pAutoDen = resolved > 0 ? (stats.autoDen / resolved) * 100 : 0;
+    const pRbac = resolved > 0 ? (stats.rbacBlock / resolved) * 100 : 0;
+    document.getElementById("bar-autoapp").style.width = `${pAutoApp}%`;
+    document.getElementById("bar-manual").style.width = `${pManual}%`;
+    document.getElementById("bar-coalesced").style.width = `${pCoal}%`;
+    document.getElementById("bar-autoden").style.width = `${pAutoDen}%`;
+    document.getElementById("bar-rbac").style.width = `${pRbac}%`;
+    document.getElementById("pct-autoapp").textContent = `${pAutoApp.toFixed(1)}%`;
+    document.getElementById("pct-manual").textContent = `${pManual.toFixed(1)}%`;
+    document.getElementById("pct-coalesced").textContent = `${pCoal.toFixed(1)}%`;
+    document.getElementById("pct-autoden").textContent = `${pAutoDen.toFixed(1)}%`;
+    document.getElementById("pct-rbac").textContent = `${pRbac.toFixed(1)}%`;
+
+    // Pair Header & Multi-Pair Selector Pills (update in place so clicks work during live playback)
+    document.getElementById("pair-label").textContent = `${ROLES[pair.roleIdx].code} → ${DOMAINS[pair.domainIdx].code}`;
+    const pillsWrap = document.getElementById("pair-pills");
+    const pairPolBar = document.getElementById("pair-policy-bar");
+    const selPairPol = document.getElementById("sel-pair-policy");
+    const pairPolLbl = document.getElementById("pair-policy-lbl");
+    const tlTag = document.getElementById("timeline-pair-tag");
+
+    if (pairs.length > 1) {
+      pillsWrap.style.display = "flex";
+      pairPolBar.style.display = "flex";
+      tlTag.style.display = "inline-flex";
+      tlTag.textContent = `FID ${pair.fid} · U${pair.uid}`;
+
+      const effPol = getEffectivePairPolicy(pair);
+      if (effPol === "rbac_block") {
+        pairPolLbl.textContent = `FID ${pair.fid} Policy: RBAC Matrix=0 (Blocked)`;
+        selPairPol.disabled = true;
+        selPairPol.value = "inherit";
+      } else {
+        const effTag = effPol === "always_deny" ? "DENY" : effPol === "always_approve" ? "APPROVE" : effPol.toUpperCase();
+        pairPolLbl.textContent = `FID ${pair.fid} Policy (${effTag}):`;
+        selPairPol.disabled = false;
+        selPairPol.value = pair.policyOverride || "inherit";
+      }
+
+      const pillsKey = pairs.map(p => `${p.idx}:${p.fid}:${p.uid}`).join("|");
+      if (pillsKey !== lastPillsKey) {
+        lastPillsKey = pillsKey;
+        pillsWrap.innerHTML = pairs.map((p, idx) =>
+          `<button class="pair-pill" data-sel-pair="${idx}">` +
+            `<span class="state-dot"></span>` +
+            `<span class="pill-lbl">F${p.fid}&middot;U${p.uid}</span>` +
+            `<span class="pill-q" style="color:var(--orange);"></span>` +
+          `</button>`
+        ).join("");
+      }
+
+      const pillBtns = pillsWrap.children;
+      for (let idx = 0; idx < pairs.length; idx++) {
+        const p = pairs[idx];
+        const btn = pillBtns[idx];
+        if (!btn) continue;
+        btn.classList.toggle("active", idx === selectedPairIdx);
+        const isRbac0 = RBAC_MATRIX[p.roleIdx][p.domainIdx] === 0;
+        const dotColor = isRbac0
+          ? "#d33682"
+          : (p.state === "AUTOAPP" ? "#859900" : p.state === "AUTODENY" ? "#dc322f" : "#6c71c4");
+        btn.querySelector(".state-dot").style.background = dotColor;
+        const qEl = btn.querySelector(".pill-q");
+        const qTxt = p.sleepingProcs.length > 0 ? `(${p.sleepingProcs.length})` : "";
+        if (qEl.textContent !== qTxt) qEl.textContent = qTxt;
+      }
+    } else {
+      pillsWrap.style.display = "none";
+      pairPolBar.style.display = "none";
+      tlTag.style.display = "none";
+    }
+
+    // Mini State Machine Diagram
+    renderMiniStateDiagram(pair);
+
+    // Streak Pips
+    document.getElementById("lbl-streak-a").textContent = `${pair.a} / ${cfg.m}`;
+    document.getElementById("lbl-streak-d").textContent = `${pair.d} / ${cfg.n}`;
+    let pipsA = "";
+    for (let i = 0; i < cfg.m; i++) {
+      pipsA += `<span class="pip ${i < pair.a ? "filled-a" : ""}"></span>`;
+    }
+    document.getElementById("pips-a").innerHTML = pipsA;
+
+    let pipsD = "";
+    for (let i = 0; i < cfg.n; i++) {
+      pipsD += `<span class="pip ${i < pair.d ? "filled-d" : ""}"></span>`;
+    }
+    document.getElementById("pips-d").innerHTML = pipsD;
+
+    // Active Window Remaining Bar
+    const winFill = document.getElementById("win-drain-fill");
+    const winRem = document.getElementById("lbl-win-rem");
+    if (pair.state !== "NEUTRAL" && pair.windowEnd > simTime) {
+      const rem = pair.windowEnd - simTime;
+      const dur = Math.max(1, pair.windowEnd - pair.windowStart);
+      const frac = Math.min(100, Math.max(0, (rem / dur) * 100));
+      winFill.style.width = `${frac}%`;
+      winFill.style.background = pair.state === "AUTOAPP" ? "var(--green)" : "var(--red)";
+      winRem.textContent = `${Math.ceil(rem)}s / ${Math.round(dur)}s`;
+    } else {
+      winFill.style.width = "0%";
+      winRem.textContent = RBAC_MATRIX[pair.roleIdx][pair.domainIdx] === 0 ? "RBAC MATRIX=0 BLOCK" : "NONE (NEUTRAL)";
+    }
+
+    // /proc/file_open_approval Queue
+    renderProcQueue();
+
+    // KPIs & Formal Mathematical Bounds
+    const theory = computeTheory(simTime, stats.total);
+    const saved = stats.total - stats.manual;
+    const redPct = stats.total > 0 ? (saved / stats.total) * 100 : 0;
+    const eligNow = Math.max(0, stats.total - stats.rbacBlock);
+    const boundNow = theory.boundAt(simTime, stats.total, stats.isoDenials, eligNow);
+    const projEligT = Math.max(eligNow, Math.round((cfg.T / Math.max(0.5, cfg.gap)) * (theory.pElig / Math.max(1, theory.pCount))));
+    const boundFullT = theory.boundAt(cfg.T, Math.max(stats.total, projEligT), stats.isoDenials, projEligT);
+
+    document.getElementById("kpi-total").textContent = stats.total.toLocaleString();
+    document.getElementById("kpi-lambda").textContent = `λ = ${theory.lambda.toFixed(3)} req/s`;
+    document.getElementById("kpi-manual").textContent = stats.manual.toLocaleString();
+    document.getElementById("kpi-manual-split").textContent = `Y:${stats.yes} N:${stats.no} TO:${stats.timeout} · C:${stats.coalesced}`;
+    document.getElementById("kpi-autoapp").textContent = stats.autoApp.toLocaleString();
+    document.getElementById("kpi-autoden-sub").textContent = `Auto-Den: ${stats.autoDen} | RBAC: ${stats.rbacBlock}`;
+    document.getElementById("kpi-red").textContent = `${redPct.toFixed(1)}%`;
+    document.getElementById("kpi-saved-sub").textContent = `${saved.toLocaleString()} prompts saved`;
+
+    document.getElementById("kpi-bound-lbl").textContent = theory.labelShort;
+    document.getElementById("legend-bound-lbl").textContent = theory.labelShort;
+    document.getElementById("kpi-bound").textContent = boundNow.toLocaleString();
+    document.getElementById("kpi-rho-sub").textContent = isFinite(theory.rho)
+      ? `ρ = ${theory.rho.toFixed(3)} (J=${theory.J})`
+      : `ρ = — (J=${theory.J})`;
+
+    const sparseTxt = theory.sparseWarn
+      ? ` <strong style="color:var(--orange);">[Remark 7.1: Sparse fallback active]</strong>`
+      : "";
+    const isoFormulaNote = (theory.hasIsoCapable && stats.isoDenials > 0)
+      ? `, k=${stats.isoDenials} (+${stats.isoDenials * (theory.appGP.th * theory.appGP.J + theory.appGP.th)})`
+      : "";
+    document.getElementById("formula-bar").innerHTML =
+      `<strong>${theory.labelFull}:</strong> J=${theory.J}, Δ=${Math.round(theory.delta)}s${isoFormulaNote}, ` +
+      `Bound(T)=${boundFullT.toLocaleString()} &nbsp;|&nbsp; ` +
+      `Asymptotic ρ = ${theory.th}/(λ<sub>pair</sub>&middot;${theory.cap}) = ${isFinite(theory.rho) ? theory.rho.toFixed(3) : "—"} &nbsp;|&nbsp; ` +
+      `Remark 7.1 threshold: λ<sub>pair</sub> &gt; ${(theory.th / theory.cap).toFixed(4)} req/s${sparseTxt}`;
+
+    // Live Syscall Stream (rebuild only when entries or filter change)
+    const manualOnly = document.getElementById("chk-manual-only").checked;
+    const logSig = `${fullSyscallHistory.length}|${manualOnly ? 1 : 0}`;
+    if (logSig !== lastLogSignature) {
+      lastLogSignature = logSig;
+      const logBox = document.getElementById("event-log");
+      const filtered = manualOnly ? logEntries.filter(e => e.isManual) : logEntries;
+      if (filtered.length === 0) {
+        logBox.innerHTML = `<div style="color:#93a1a1; padding:8px 0;">${
+          logEntries.length === 0
+            ? "Press Play (Space), Step (S), or click +1 open() to stream requests..."
+            : "No manual prompts yet under current filter."
+        }</div>`;
+      } else {
+        logBox.innerHTML = filtered.map(e =>
+          `<div class="log-row">` +
+            `<span class="log-ts">[${e.ts}]</span>` +
+            `<span class="log-pair">${e.pairLbl}</span>` +
+            `<span class="log-tag ${e.tagCls}">${e.tag}</span>` +
+            `<span class="log-msg">${escapeHtml(e.msg)}</span>` +
+            `<span class="log-meta">${e.meta}</span>` +
+          `</div>`
+        ).join("");
+      }
+    }
+
+    // Charts
+    drawCumulativeChart(theory);
+    drawTimelineChart(pair);
+  }
+
+  /* ==================== RBAC, CONFIG & PRESET HELPERS ==================== */
+  function renderRBACMatrix() {
+    const tbl = document.getElementById("rbac-table");
+    let html = `<thead><tr><th></th>`;
+    DOMAINS.forEach(d => { html += `<th title="${d.name}">${d.code}</th>`; });
+    html += `</tr></thead><tbody>`;
+    ROLES.forEach((r, ri) => {
+      html += `<tr><th title="${r.name}">${r.code}</th>`;
+      DOMAINS.forEach((d, di) => {
+        const v = RBAC_MATRIX[ri][di];
+        const sel = (ri === cfg.roleIdx && di === cfg.domainIdx) ? "cell-selected" : "";
+        html += `<td class="cell-${v} ${sel}" data-r="${ri}" data-d="${di}" title="${r.code} (${r.name}) → ${d.code} (${d.name}): ${v ? "Ask Admin" : "Block"}">${v}</td>`;
+      });
+      html += `</tr>`;
+    });
+    html += `</tbody>`;
+    tbl.innerHTML = html;
+
+    const val = RBAC_MATRIX[cfg.roleIdx][cfg.domainIdx];
+    const pill = document.getElementById("rbac-pill");
+    pill.className = `rbac-status-pill ${val ? "allow" : "deny"}`;
+    pill.innerHTML = `<span>Matrix[${ROLES[cfg.roleIdx].code}][${DOMAINS[cfg.domainIdx].code}] = ${val}</span>` +
+                     `<span>${val ? "ROUTE TO QUEUE" : "IMMEDIATE BLOCK"}</span>`;
+  }
+
+  function setParam(key, val) {
+    cfg[key] = val;
+    if (key === "T0" && cfg.Tmax < cfg.T0) {
+      cfg.Tmax = cfg.T0;
+      const rM = document.getElementById("rng-Tmax");
+      const nM = document.getElementById("num-Tmax");
+      if (rM) rM.value = cfg.Tmax;
+      if (nM) nM.value = cfg.Tmax;
+    }
+    if (key === "D0" && cfg.Dmax < cfg.D0) {
+      cfg.Dmax = cfg.D0;
+      const rM = document.getElementById("rng-Dmax");
+      const nM = document.getElementById("num-Dmax");
+      if (rM) rM.value = cfg.Dmax;
+      if (nM) nM.value = cfg.Dmax;
+    }
+    const r = document.getElementById("rng-" + key);
+    const n = document.getElementById("num-" + key);
+    if (r) r.value = val;
+    if (n) n.value = val;
+  }
+
+  function updatePolicyFieldVisibility() {
+    const isSix = cfg.policy === "six_phase";
+    document.getElementById("row-dist").style.display = isSix ? "none" : "flex";
+    document.getElementById("row-gap").style.display = isSix ? "none" : "flex";
+    document.getElementById("row-think").style.display = isSix ? "none" : "flex";
+    const anyIsoOverride = Object.values(pairPolicyOverrides).includes("isolated_k");
+    document.getElementById("row-everyk").style.display = (cfg.policy === "isolated_k" || anyIsoOverride) ? "flex" : "none";
+    document.getElementById("row-randpct").style.display = (cfg.policy === "random_deny") ? "flex" : "none";
+  }
+
+  function updateSpeedUI() {
+    const spd = Math.max(1, Math.min(2000, cfg.speed));
+    cfg.speed = spd;
+
+    document.querySelectorAll(".btn-speed").forEach(b => {
+      b.classList.toggle("active", parseFloat(b.dataset.speed) === spd);
+    });
+
+    const sliderVal = Math.round((Math.log(spd) / Math.log(2000)) * 1000);
+    document.getElementById("rng-speed").value = sliderVal;
+
+    const realSec = cfg.T / spd;
+    const etaStr = realSec < 60
+      ? `${realSec.toFixed(0)}s`
+      : realSec < 3600
+        ? `${(realSec / 60).toFixed(1)}m`
+        : `${(realSec / 3600).toFixed(1)}h`;
+    document.getElementById("speed-readout").textContent = `${spd}x · Full run ~${etaStr}`;
+  }
+
+  function setAdminModeUI(mode) {
+    cfg.adminMode = mode;
+    document.getElementById("mode-auto").classList.toggle("active", mode === "auto");
+    document.getElementById("mode-manual").classList.toggle("active", mode === "manual");
+    document.getElementById("lbl-autopause").style.opacity = mode === "manual" ? "1" : "0.5";
+    lastQueueKey = "";
+  }
+
+  const PRESETS = {
+    demo1h: {
+      pairCount: 1, m: 3, n: 3, T0: 30, w: 2, Tmax: 600, D0: 30, z: 3, Dmax: 900,
+      timeout: 300, T: 3600, dist: "poisson", gap: 3, policy: "isolated_k",
+      think: 2.5, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 60
+    },
+    const15m: {
+      pairCount: 1, m: 3, n: 3, T0: 5, w: 2, Tmax: 120, D0: 15, z: 3, Dmax: 300,
+      timeout: 300, T: 900, dist: "constant", gap: 2, policy: "always_approve",
+      think: 0, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 30
+    },
+    const6h: {
+      pairCount: 1, m: 3, n: 3, T0: 60, w: 2, Tmax: 3600, D0: 60, z: 3, Dmax: 3600,
+      timeout: 300, T: 21600, dist: "constant", gap: 2.2, policy: "always_approve",
+      think: 0, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 360
+    },
+    synth2h: {
+      pairCount: 1, m: 3, n: 3, T0: 30, w: 2, Tmax: 600, D0: 30, z: 3, Dmax: 900,
+      timeout: 300, T: 7200, dist: "poisson", gap: 3, policy: "six_phase",
+      think: 3, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 120
+    },
+    sparse: {
+      pairCount: 1, m: 3, n: 3, T0: 30, w: 2, Tmax: 300, D0: 30, z: 3, Dmax: 900,
+      timeout: 300, T: 3600, dist: "poisson", gap: 150, policy: "always_approve",
+      think: 2, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 120
+    },
+    denial: {
+      pairCount: 1, m: 3, n: 3, T0: 30, w: 2, Tmax: 600, D0: 20, z: 3, Dmax: 900,
+      timeout: 300, T: 3600, dist: "poisson", gap: 1.5, policy: "always_deny",
+      think: 2, everyK: 10, randPct: 100, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 60
+    },
+    multiCor: {
+      pairCount: 4, m: 3, n: 3, T0: 30, w: 2, Tmax: 600, D0: 30, z: 3, Dmax: 900,
+      timeout: 300, T: 3600, dist: "poisson", gap: 2, policy: "always_approve",
+      think: 2, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 20
+    },
+    multiMan: {
+      pairCount: 3, m: 3, n: 3, T0: 30, w: 2, Tmax: 300, D0: 30, z: 3, Dmax: 600,
+      timeout: 300, T: 1800, dist: "poisson", gap: 4, policy: "always_approve",
+      think: 2, everyK: 10, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "manual", autoPausePrompt: false, speed: 5
+    },
+    sec73Mix: {
+      pairCount: 5, m: 3, n: 3, T0: 30, w: 2, Tmax: 600, D0: 30, z: 3, Dmax: 900,
+      timeout: 300, T: 3600, dist: "poisson", gap: 3, policy: "sec73_mixed",
+      think: 2, everyK: 25, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 60
+    },
+    cor65: {
+      pairCount: 4, m: 3, n: 3, T0: 30, w: 2, Tmax: 600, D0: 30, z: 3, Dmax: 900,
+      timeout: 300, T: 3600, dist: "poisson", gap: 3, policy: "isolated_k",
+      think: 2, everyK: 25, randPct: 20, roleIdx: 3, domainIdx: 2,
+      adminMode: "auto", autoPausePrompt: true, speed: 60
+    }
+  };
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+
+    pairPolicyOverrides = {};
+
+    document.querySelectorAll(".preset-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.preset === name);
+    });
+
+    ["pairCount", "m", "n", "T0", "w", "Tmax", "D0", "z", "Dmax", "timeout", "T", "gap", "think", "everyK", "randPct"].forEach(k => {
+      setParam(k, p[k]);
+    });
+
+    cfg.dist = p.dist;
+    cfg.policy = p.policy;
+    cfg.roleIdx = p.roleIdx;
+    cfg.domainIdx = p.domainIdx;
+    cfg.autoPausePrompt = p.autoPausePrompt;
+    cfg.speed = p.speed;
+
+    document.getElementById("sel-dist").value = cfg.dist;
+    document.getElementById("sel-policy").value = cfg.policy;
+    document.getElementById("sel-role").value = cfg.roleIdx;
+    document.getElementById("sel-domain").value = cfg.domainIdx;
+    document.getElementById("chk-autopause").checked = cfg.autoPausePrompt;
+
+    setAdminModeUI(p.adminMode);
+    updatePolicyFieldVisibility();
+    updateSpeedUI();
+    renderRBACMatrix();
+    resetSimulation();
+  }
+
+  /* ==================== CHART HOVER TOOLTIPS ==================== */
+  function setupTooltips() {
+    const c1 = document.getElementById("chart-cum");
+    const t1 = document.getElementById("tip-cum");
+
+    c1.addEventListener("mousemove", e => {
+      const m = c1._meta;
+      if (!m || !m.pts || m.pts.length === 0) return;
+      const rect = c1.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx < m.pad.left || mx > m.pad.left + m.pw) {
+        t1.style.opacity = "0";
+        return;
+      }
+      const hoverT = ((mx - m.pad.left) / m.pw) * cfg.T;
+      let pt = m.pts[0];
+      for (let i = 0; i < m.pts.length; i++) {
+        if (m.pts[i].t <= hoverT) pt = m.pts[i];
+        else break;
+      }
+      const bnd = m.theory.boundAt(pt.t, pt.base, pt.iso, pt.elig);
+      t1.innerHTML =
+        `t = ${fmPropS(pt.t)} (${Math.round(pt.t)}s)<br>` +
+        `Base N(t): ${pt.base}<br>` +
+        `Manual F(t): ${pt.man}<br>` +
+        `${m.theory.labelShort}: ${bnd}`;
+      t1.style.opacity = "1";
+      const leftPos = Math.min(rect.width - 175, Math.max(8, mx + 12));
+      const topPos = Math.max(8, Math.min(rect.height - 76, my - 10));
+      t1.style.left = leftPos + "px";
+      t1.style.top = topPos + "px";
+    });
+    c1.addEventListener("mouseleave", () => { t1.style.opacity = "0"; });
+
+    const c2 = document.getElementById("chart-time");
+    const t2 = document.getElementById("tip-time");
+
+    c2.addEventListener("mousemove", e => {
+      const m = c2._meta;
+      if (!m || !m.wPts || m.wPts.length === 0) return;
+      const rect = c2.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx < m.pad.left || mx > m.pad.left + m.pw) {
+        t2.style.opacity = "0";
+        return;
+      }
+      const hoverT = ((mx - m.pad.left) / m.pw) * cfg.T;
+      if (hoverT > simTime) {
+        t2.style.opacity = "0";
+        return;
+      }
+      let wp = m.wPts[0];
+      for (let i = 0; i < m.wPts.length; i++) {
+        if (m.wPts[i].t <= hoverT) wp = m.wPts[i];
+        else break;
+      }
+      let st = "NEUTRAL";
+      for (let i = 0; i < m.intervals.length; i++) {
+        const iv = m.intervals[i];
+        if (hoverT >= iv.start && hoverT <= iv.end) { st = iv.state; break; }
+      }
+      t2.innerHTML =
+        `t = ${fmPropS(hoverT)} (${Math.round(hoverT)}s)<br>` +
+        `State: ${st}<br>` +
+        `Next W: ${Math.round(wp.W)}s &middot; Next V: ${Math.round(wp.V)}s`;
+      t2.style.opacity = "1";
+      const leftPos = Math.min(rect.width - 180, Math.max(8, mx + 12));
+      const topPos = Math.max(8, Math.min(rect.height - 64, my - 10));
+      t2.style.left = leftPos + "px";
+      t2.style.top = topPos + "px";
+    });
+    c2.addEventListener("mouseleave", () => { t2.style.opacity = "0"; });
+  }
+
+  /* ==================== ZERO-DEPENDENCY ZIP EXPORT ==================== */
+  const CRC32_TABLE = (() => {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipBlob(fileEntries) {
+    const encoder = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1F) << 11) |
+                    ((now.getMinutes() & 0x3F) << 5) |
+                    ((Math.floor(now.getSeconds() / 2)) & 0x1F);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) |
+                    (((now.getMonth() + 1) & 0x0F) << 5) |
+                    (now.getDate() & 0x1F);
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    fileEntries.forEach(entry => {
+      const nameBytes = encoder.encode(entry.name);
+      const dataBytes = encoder.encode(entry.content);
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      centralParts.push(ch);
+      offset += lh.length + size;
+    });
+
+    const cdSize = centralParts.reduce((acc, part) => acc + part.length, 0);
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, fileEntries.length, true);
+    ev.setUint16(10, fileEntries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+  }
+
+  function csvEscape(val) {
+    const s = String(val === undefined || val === null ? "" : val);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function buildParametersTxt() {
+    const lines = [
+      "================================================================",
+      "  ADAPTIVE TRUST FILE-OPEN SIMULATOR — SIMULATION PARAMETERS",
+      "================================================================",
+      `Exported At                  : ${new Date().toISOString()}`,
+      "",
+      "[State Machine Parameters]",
+      `Trust Threshold (m)          : ${cfg.m}`,
+      `Initial Approval Window (T0) : ${cfg.T0} s`,
+      `Approval GP Multiplier (w)   : ${cfg.w}`,
+      `Max Approval Cap (Tmax)      : ${cfg.Tmax} s`,
+      `Distrust Threshold (n)       : ${cfg.n}`,
+      `Initial Denial Window (D0)   : ${cfg.D0} s`,
+      `Denial GP Multiplier (z)     : ${cfg.z}`,
+      `Max Denial Cap (Dmax)        : ${cfg.Dmax} s`,
+      `Wait Queue Timeout           : ${cfg.timeout} s`,
+      "",
+      "[Traffic & Admin Policy]",
+      `Active (User, File) Pairs (p): ${cfg.pairCount}`,
+      `Simulation Horizon (T)       : ${cfg.T} s (${fmPropS(cfg.T)})`,
+      `Arrival Distribution         : ${cfg.dist}`,
+      `Mean Inter-Arrival Gap       : ${cfg.gap} s`,
+      `Admin Decision Policy        : ${cfg.policy}`,
+      `Admin Think Delay            : ${cfg.think} s`,
+      `Isolated Denial Interval (K) : ${cfg.everyK} (per-pair)`,
+      `Random Denial Percentage     : ${cfg.randPct}%`,
+      `Admin Control Mode           : ${cfg.adminMode}`,
+      `Wait Queue Mode              : ${cfg.queueMode === "dedup" ? "Deduplicated (u,f) [Sec 5.4]" : "Per-PID Queue"}`,
+      `Playback Speed               : ${cfg.speed}x`,
+      "",
+      "[Active (User, File) Pairs & RBAC Pre-Filter]"
+    ];
+
+    pairs.forEach((p, i) => {
+      const r = ROLES[p.roleIdx];
+      const d = DOMAINS[p.domainIdx];
+      const mat = RBAC_MATRIX[p.roleIdx][p.domainIdx];
+      const effPol = getEffectivePairPolicy(p);
+      lines.push(
+        `Pair #${i + 1}: FID=${p.fid}, UID=${p.uid}, inode=${p.inode}, ` +
+        `Role=${r.code} (${r.name}), Domain=${d.code} (${d.name}), ` +
+        `Matrix[${r.code}][${d.code}]=${mat} (${mat ? "ROUTE TO QUEUE" : "BLOCK"}), ` +
+        `EffectivePolicy=${effPol}, Path=${p.path}`
+      );
+    });
+
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function buildSyscallsCsv() {
+    const header = [
+      "seq", "sim_time_s", "sim_time_hms", "fid", "uid", "role", "domain",
+      "event", "is_manual", "state_after", "streak_a", "streak_d",
+      "next_W_s", "next_V_s", "details", "coalesced_procs"
+    ].join(",");
+
+    const rows = fullSyscallHistory.map(e => [
+      e.seq, e.t, e.ts, e.fid, e.uid, e.role, e.domain,
+      e.tag, e.isManual ? "true" : "false", e.state, e.a, e.d,
+      e.W, e.V, e.msg, e.coalescedProcs
+    ].map(csvEscape).join(","));
+
+    return [header, ...rows].join("\r\n") + "\r\n";
+  }
+
+  function buildResultsTxt() {
+    const theory = computeTheory(simTime, stats.total);
+    const saved = stats.total - stats.manual;
+    const redPct = stats.total > 0 ? (saved / stats.total) * 100 : 0;
+    const manualDone = stats.yes + stats.no + stats.timeout;
+    const resolvedTotal = stats.autoApp + manualDone + stats.coalesced + stats.autoDen + stats.rbacBlock;
+    const pct = v => resolvedTotal > 0 ? ((v / resolvedTotal) * 100).toFixed(2) : "0.00";
+    let totalSleeping = 0;
+    pairs.forEach(p => { totalSleeping += p.sleepingProcs.length; });
+
+    const eligNow = Math.max(0, stats.total - stats.rbacBlock);
+    const boundNow = theory.boundAt(simTime, stats.total, stats.isoDenials, eligNow);
+    const projEligT = Math.max(eligNow, Math.round((cfg.T / Math.max(0.5, cfg.gap)) * (theory.pElig / Math.max(1, theory.pCount))));
+    const boundFullT = theory.boundAt(cfg.T, Math.max(stats.total, projEligT), stats.isoDenials, projEligT);
+    const rhoStr = isFinite(theory.rho) ? theory.rho.toFixed(6) : "N/A";
+    const statusStr = simTime >= cfg.T ? "COMPLETED" : `PARTIAL (${((simTime / cfg.T) * 100).toFixed(1)}% of horizon)`;
+    const boundSatisfied = stats.manual <= boundNow ? "YES" : "NO";
+
+    const lines = [
+      "================================================================",
+      "  ADAPTIVE TRUST FILE-OPEN SIMULATOR — FINAL RESULTS SUMMARY",
+      "================================================================",
+      `Exported At                  : ${new Date().toISOString()}`,
+      `Simulation Status            : ${statusStr}`,
+      `Simulated Time Elapsed (t)   : ${simTime.toFixed(2)} s (${fmPropS(simTime)} / ${fmPropS(cfg.T)})`,
+      "",
+      "[Aggregate Request & Fatigue Metrics]",
+      `Total Open Requests N(t)     : ${stats.total}`,
+      `Eligible (Matrix=1) Requests : ${eligNow}`,
+      `Empirical Arrival Rate (λ)   : ${theory.lambda.toFixed(6)} req/s`,
+      `Base Model Manual Decisions  : ${stats.total}`,
+      `Proposed Manual Prompts F(t) : ${stats.manual}`,
+      `  - Manual YES (Approved)    : ${stats.yes}`,
+      `  - Manual NO  (Denied)      : ${stats.no}`,
+      `  - Timeouts (Unanswered)    : ${stats.timeout}`,
+      `Coalesced Wait-Queue [S5.4]  : ${stats.coalesced} (YES: ${stats.coalescedYes}, NO: ${stats.coalescedNo})`,
+      `Auto-Approved Requests       : ${stats.autoApp}`,
+      `Auto-Denied Requests         : ${stats.autoDen}`,
+      `RBAC Matrix=0 Blocked        : ${stats.rbacBlock}`,
+      `Still Sleeping in Wait Queue : ${totalSleeping}`,
+      `Accounting Check (Res+Slp=N) : ${resolvedTotal} + ${totalSleeping} = ${resolvedTotal + totalSleeping} (N=${stats.total})`,
+      `Prompts Saved vs Base Model  : ${saved}`,
+      `Approval Fatigue Reduction   : ${redPct.toFixed(2)}%`,
+      `Empirical Fatigue Ratio F/N  : ${stats.total > 0 ? (stats.manual / stats.total).toFixed(6) : "N/A"}`,
+      "",
+      "[Kernel Path Breakdown]",
+      `Total Resolved Requests      : ${resolvedTotal}`,
+      `Auto-Approved                : ${stats.autoApp} (${pct(stats.autoApp)}%)`,
+      `Manual (Yes/No/Timeout)      : ${manualDone} (${pct(manualDone)}%)`,
+      `Coalesced (Dedup Sec 5.4)    : ${stats.coalesced} (${pct(stats.coalesced)}%)`,
+      `Auto-Denied                  : ${stats.autoDen} (${pct(stats.autoDen)}%)`,
+      `RBAC Matrix Blocked (0)      : ${stats.rbacBlock} (${pct(stats.rbacBlock)}%)`,
+      "",
+      `[Formal Mathematical Bounds — ${theory.labelFull}]`,
+      `Eligible Pairs (Matrix=1)    : ${theory.pElig} / ${theory.pCount} (Approve=${theory.pApprove}, Deny=${theory.pDeny}, RBAC=0=${theory.pRbac0})`,
+      `Growing Cycles (J or J')     : ${theory.J}`,
+      `Time to Reach Cap (Δ)        : ${Math.round(theory.delta)} s`,
+      `Isolated Denial Resets (k)   : ${stats.isoDenials}`,
+      `Upper Bound at t=${Math.round(simTime)}s        : ${boundNow} (Empirical F=${stats.manual}, Bound Satisfied: ${boundSatisfied})`,
+      `Upper Bound at T=${cfg.T}s      : ${boundFullT}`,
+      `Asymptotic Fatigue Ratio (ρ) : ${rhoStr}`,
+      `Remark 7.1 Threshold (λ_pair): > ${(theory.th / theory.cap).toFixed(6)} req/s`,
+      `Remark 7.1 Sparse Fallback?  : ${theory.sparseWarn ? "YES (infrequent access)" : "NO"}`,
+      "",
+      "[Per-(User, File) Pair Final States & Breakdown]"
+    ];
+
+    pairs.forEach((p, i) => {
+      const rem = (p.state !== "NEUTRAL" && p.windowEnd > simTime)
+        ? `${Math.ceil(p.windowEnd - simTime)}s remaining`
+        : "none";
+      const effPol = getEffectivePairPolicy(p);
+      const pm = p.metrics;
+      lines.push(
+        `Pair #${i + 1} (FID ${p.fid}, UID ${p.uid}, ${ROLES[p.roleIdx].code}->${DOMAINS[p.domainIdx].code}, Policy=${effPol}): ` +
+        `State=${p.state} (${rem}), Streak a=${p.a}/${cfg.m}, d=${p.d}/${cfg.n}, ` +
+        `Next W=${Math.round(p.W)}s, Next V=${Math.round(p.V)}s, Sleeping=${p.sleepingProcs.length} | ` +
+        `Total=${pm.total}, Yes=${pm.yes}, No=${pm.no}, TO=${pm.timeout}, Coal=${pm.coalesced}, AutoApp=${pm.autoApp}, AutoDen=${pm.autoDen}, RBAC=${pm.rbacBlock}`
+      );
+    });
+
+    lines.push("", `Total Logged Syscall Events in syscalls.csv : ${fullSyscallHistory.length}`);
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function downloadSimulationZip() {
+    try {
+      const now = new Date();
+      const pad2 = n => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+      const zipName = `adaptive_trust_sim_${stamp}.zip`;
+
+      const blob = buildZipBlob([
+        { name: "parameters.txt", content: buildParametersTxt() },
+        { name: "syscalls.csv", content: buildSyscallsCsv() },
+        { name: "results.txt", content: buildResultsTxt() }
+      ]);
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = zipName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+      const dlBtn = document.getElementById("btn-download-zip");
+      if (dlBtn) {
+        const prev = dlBtn.innerHTML;
+        dlBtn.innerHTML = "&#10003; ZIP Saved";
+        setTimeout(() => { dlBtn.innerHTML = prev; }, 1600);
+      }
+    } catch (err) {
+      console.error("Failed to generate ZIP archive:", err);
+    }
+  }
+
+  /* ==================== INIT & EVENT BINDING ==================== */
+  function init() {
+    const selRole = document.getElementById("sel-role");
+    ROLES.forEach((r, i) => {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = `${r.code}: ${r.name}`;
+      selRole.appendChild(o);
+    });
+    selRole.value = cfg.roleIdx;
+
+    const selDomain = document.getElementById("sel-domain");
+    DOMAINS.forEach((d, i) => {
+      const o = document.createElement("option");
+      o.value = i; o.textContent = `${d.code}: ${d.name}`;
+      selDomain.appendChild(o);
+    });
+    selDomain.value = cfg.domainIdx;
+
+    const onRbacChange = () => {
+      cfg.roleIdx = parseInt(selRole.value, 10);
+      cfg.domainIdx = parseInt(selDomain.value, 10);
+      renderRBACMatrix();
+      resetSimulation();
+    };
+    selRole.addEventListener("change", onRbacChange);
+    selDomain.addEventListener("change", onRbacChange);
+
+    document.getElementById("rbac-table").addEventListener("click", e => {
+      const td = e.target.closest("td[data-r]");
+      if (!td) return;
+      selRole.value = td.dataset.r;
+      selDomain.value = td.dataset.d;
+      onRbacChange();
+    });
+
+    ["pairCount", "m", "T0", "w", "Tmax", "n", "D0", "z", "Dmax", "timeout", "T", "gap", "think", "everyK", "randPct"].forEach(key => {
+      const r = document.getElementById("rng-" + key);
+      const n = document.getElementById("num-" + key);
+      if (!r || !n) return;
+      const update = val => {
+        const v = parseFloat(val);
+        if (isNaN(v)) return;
+        setParam(key, v);
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        if (key === "T") updateSpeedUI();
+        resetSimulation();
+      };
+      r.addEventListener("input", () => update(r.value));
+      n.addEventListener("change", () => update(n.value));
+    });
+
+    document.getElementById("sel-dist").addEventListener("change", e => {
+      cfg.dist = e.target.value;
+      resetSimulation();
+    });
+    document.getElementById("sel-policy").addEventListener("change", e => {
+      cfg.policy = e.target.value;
+      pairPolicyOverrides = {};
+      updatePolicyFieldVisibility();
+      resetSimulation();
+    });
+
+    // Per-pair policy override dropdown
+    document.getElementById("sel-pair-policy").addEventListener("change", e => {
+      const val = e.target.value;
+      pairPolicyOverrides[selectedPairIdx] = val;
+      if (pairs[selectedPairIdx]) {
+        pairs[selectedPairIdx].policyOverride = val;
+      }
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      updatePolicyFieldVisibility();
+      resetSimulation();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(b => {
+      b.addEventListener("click", () => applyPreset(b.dataset.preset));
+    });
+
+    // Transport buttons
+    document.getElementById("btn-play").addEventListener("click", () => setPlaying(!playing));
+    document.getElementById("btn-step").addEventListener("click", stepOneEvent);
+    document.getElementById("btn-reset").addEventListener("click", resetSimulation);
+    document.getElementById("btn-jump").addEventListener("click", jumpToEnd);
+    document.getElementById("btn-download-zip").addEventListener("click", downloadSimulationZip);
+
+    // Speed buttons & log slider
+    document.querySelectorAll(".btn-speed").forEach(b => {
+      b.addEventListener("click", () => {
+        cfg.speed = parseFloat(b.dataset.speed);
+        updateSpeedUI();
+      });
+    });
+    document.getElementById("rng-speed").addEventListener("input", e => {
+      const frac = parseFloat(e.target.value) / 1000;
+      cfg.speed = Math.max(1, Math.round(Math.pow(2000, frac)));
+      updateSpeedUI();
+    });
+
+    // Admin Mode toggle
+    document.getElementById("mode-auto").addEventListener("click", () => {
+      setAdminModeUI("auto");
+      pairs.forEach(pair => {
+        pair.sleepingProcs.forEach(proc => {
+          if (proc.adminDecideAt === Infinity) {
+            const plan = planAutoAdminDecision(simTime, pair);
+            proc.plannedDecision = plan.dec;
+            proc.adminDecideAt = (plan.dec === "TIMEOUT") ? Infinity : (simTime + plan.delay);
+          }
+        });
+      });
+      renderAll();
+    });
+    document.getElementById("mode-manual").addEventListener("click", () => {
+      setAdminModeUI("manual");
+      pairs.forEach(pair => {
+        pair.sleepingProcs.forEach(proc => { proc.adminDecideAt = Infinity; });
+      });
+      renderAll();
+    });
+    document.getElementById("chk-autopause").addEventListener("change", e => {
+      cfg.autoPausePrompt = e.target.checked;
+    });
+
+    // Queue Mode toggle (Deduplicated vs Per-PID)
+    const qDedup = document.getElementById("qmode-dedup");
+    const qPid = document.getElementById("qmode-pid");
+    qDedup.addEventListener("click", () => {
+      cfg.queueMode = "dedup";
+      qDedup.classList.add("active"); qPid.classList.remove("active");
+      lastQueueKey = "";
+      renderAll();
+    });
+    qPid.addEventListener("click", () => {
+      cfg.queueMode = "pid";
+      qPid.classList.add("active"); qDedup.classList.remove("active");
+      lastQueueKey = "";
+      renderAll();
+    });
+
+    // Pair selector pills click
+    document.getElementById("pair-pills").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-sel-pair]");
+      if (!btn) return;
+      selectedPairIdx = parseInt(btn.dataset.selPair, 10);
+      lastQueueKey = "";
+      renderAll();
+    });
+
+    // Interactive /proc queue row & button clicks
+    document.getElementById("proc-list").addEventListener("click", e => {
+      const actBtn = e.target.closest("button[data-act]");
+      if (actBtn) {
+        e.stopPropagation();
+        const pIdx = parseInt(actBtn.dataset.pair, 10);
+        const pid = actBtn.dataset.pid ? parseInt(actBtn.dataset.pid, 10) : null;
+        selectedPairIdx = pIdx;
+        resolvePairQueue(pairs[pIdx], actBtn.dataset.act, simTime, pid, true);
+        return;
+      }
+      const row = e.target.closest(".proc-row[data-pair]");
+      if (row) {
+        selectedPairIdx = parseInt(row.dataset.pair, 10);
+        lastQueueKey = "";
+        renderAll();
+      }
+    });
+
+    // Bulk approve/deny visible
+    document.getElementById("btn-approve-all").addEventListener("click", () => {
+      pairs.forEach(p => {
+        if (p.sleepingProcs.length > 0) resolvePairQueue(p, "YES", simTime, null, false);
+      });
+      renderAll();
+    });
+    document.getElementById("btn-deny-all").addEventListener("click", () => {
+      pairs.forEach(p => {
+        if (p.sleepingProcs.length > 0) resolvePairQueue(p, "NO", simTime, null, false);
+      });
+      renderAll();
+    });
+
+    document.getElementById("chk-manual-only").addEventListener("change", renderAll);
+    document.getElementById("btn-inject-1").addEventListener("click", () => injectManualRequests(1));
+    document.getElementById("btn-inject-5").addEventListener("click", () => injectManualRequests(5));
+
+    window.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+      else if (e.key === "r" || e.key === "R") { resetSimulation(); }
+      else if (e.key === "s" || e.key === "S") { stepOneEvent(); }
+    });
+
+    const ro = new ResizeObserver(() => renderAll());
+    ro.observe(document.getElementById("chart-cum").parentElement);
+
+    setupTooltips();
+    renderRBACMatrix();
+    applyPreset("demo1h");
+    requestAnimationFrame(rafLoop);
+  }
+
+  window.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
